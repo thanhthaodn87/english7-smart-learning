@@ -732,8 +732,7 @@ const learningCategories=[
   {id:"listening",icon:"🎧",title:"Listening",desc:"Listen to the Unit audio, answer the questions and check your score.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Start Listening"},
   {id:"reading",icon:"📖",title:"Reading",desc:"Read signs and texts, complete passages and answer questions.",ready:u=>u===1,button:"Start Reading"},
   {id:"writing",icon:"✍️",title:"Writing",desc:"Reorder words, write sentences, make questions and rewrite sentences.",ready:u=>u===1,button:"Start Writing"},
-  {id:"practice",icon:"🧩",title:"Unit Test",desc:"Take a mixed test covering vocabulary, pronunciation and language use.",ready:u=>u===1||u===2,button:"Start Unit Test"},
-  {id:"test",icon:"🏆",title:"Unit Test",desc:"A complete test following the source format for each Unit.",ready:u=>false,button:"Coming Soon"}
+  {id:"practice",icon:"🧩",title:"Unit Test",desc:"Take a mixed test covering vocabulary and grammar tasks.",ready:u=>u===1||u===2,button:"Start Unit Test"}
 ];
 function renderLearningHub(){
   const content=document.getElementById("sectionContent");
@@ -1041,28 +1040,28 @@ const unitTestQuestions={
   ]
 };
 
-// Unit Test is divided into independently submittable tasks.
-// When a complete 103-question bank is supplied, retain the five source sections and their question counts.
+// Unit 1 Test: show every verified practice task already available in the Unit 1 source bank.
+// Vocabulary tasks and grammar tasks retain their own answer keys and independent scoring.
 function getUnitTestTasks(questions){
-  if(!questions||!questions.length)return [];
-  const sourceSections=[
-    {title:"Task 1 – Vocabulary",count:24},
-    {title:"Task 2 – Pronunciation",count:20},
-    {title:"Task 3 – Grammar",count:40},
-    {title:"Task 4 – Communication",count:10},
-    {title:"Task 5 – Reading",count:9}
-  ];
-  if(questions.length===103){
-    let start=0;
-    return sourceSections.map(section=>{
-      const items=questions.slice(start,start+section.count);start+=section.count;
-      return {...section,questions:items};
-    });
+  if(currentUnit===1){
+    const tasks=[];
+    const vocab=vocabularyPracticeSets[1]||[];
+    vocab.forEach((set,index)=>tasks.push({
+      title:`Task ${tasks.length+1} – Vocabulary: ${set.title.replace(/^Task \d+ – /,'')}`,
+      count:set.questions.length,kind:"vocabulary",sourceIndex:index
+    }));
+    const grammar=grammarExerciseSets[1]||[];
+    grammar.forEach((set,index)=>tasks.push({
+      title:`Task ${tasks.length+1} – Grammar: ${set.title.replace(/^Task \d+ – /,'')}`,
+      count:set.questions.length,kind:"grammar",sourceIndex:index
+    }));
+    return tasks;
   }
+  if(!questions||!questions.length)return [];
   const tasks=[];
   for(let start=0;start<questions.length;start+=20){
     const items=questions.slice(start,start+20);
-    tasks.push({title:`Task ${tasks.length+1}`,count:items.length,questions:items});
+    tasks.push({title:`Task ${tasks.length+1}`,count:items.length,kind:"quiz",questions:items});
   }
   return tasks;
 }
@@ -1084,6 +1083,14 @@ function startUnitTestTask(index){
  const tasks=getUnitTestTasks(unitTestQuestions[currentUnit]||[]),task=tasks[index];
  if(!task)return;
  activeUnitTestTaskIndex=index;
+ if(task.kind==="vocabulary"){
+   openVocabularyTask(task.sourceIndex);
+   return;
+ }
+ if(task.kind==="grammar"){
+   startGrammarSet(task.sourceIndex);
+   return;
+ }
  const el=document.getElementById("unitTestQuiz");
  el.scrollIntoView({behavior:"smooth",block:"start"});
  startQuiz(el,task.questions,task.title,"Choose the best answer for each question. Submit this task when you have answered every question.");
