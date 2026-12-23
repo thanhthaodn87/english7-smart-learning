@@ -456,6 +456,23 @@ footer{
 #sectionContent.is-learning-hub .unit-home-return{display:none}
 
 .archive-source-list{display:grid;gap:8px}.archive-source-list .quiz-question{white-space:pre-wrap;line-height:1.55}.archive-source-list .quiz-question div{overflow-wrap:anywhere}.self-check-label{display:inline-block;margin:12px 0;padding:6px 10px;border-radius:8px;background:#fff4d6;color:#805d12;font-weight:700;font-size:12px}
+
+/* Source-based Unit sections: align cards and task pages with Unit 1 visual system */
+.archive-intro{margin:0 0 18px}
+.archive-source-meta{font-size:12px;color:var(--muted,#64748b);margin-top:10px}
+.archive-task-list{display:grid;gap:12px}
+.archive-exercise-item{align-items:center}
+.archive-exercise-item .ex-body h4{margin:5px 0}
+.archive-exercise-item .ex-body p{margin:0}
+.archive-task-content{padding:clamp(16px,3vw,28px)}
+.archive-task-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line,#e5e7eb);padding-bottom:12px;margin-bottom:16px}
+.archive-source-content{display:grid;gap:10px;line-height:1.65}
+.archive-exercise-heading{font-size:17px;margin:14px 0 4px;padding:10px 12px;border-left:4px solid var(--primary,#2563eb);background:var(--soft,#f1f5f9);border-radius:8px}
+.archive-question-row{padding:11px 13px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--card,#fff);white-space:pre-wrap}
+.archive-instruction{margin:0;padding:8px 0;font-weight:600}
+.archive-reading-text{padding:15px 17px;border-radius:12px;background:var(--soft,#f8fafc);line-height:1.8;white-space:pre-wrap}
+@media(max-width:680px){.archive-exercise-item{align-items:flex-start;flex-wrap:wrap}.archive-exercise-item button{width:100%}.archive-task-top{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -1644,6 +1661,29 @@ renderProgram();
 // Student-facing material is loaded from the supplied HS files. Teacher answer keys
 // are intentionally not exposed here. Tasks without a verified answer key use self-check.
 const sourceArchive = JSON.parse(document.getElementById("sourceArchiveData").textContent);
+
+// Build flashcards directly from the vocabulary tables extracted from the supplied HS files.
+for (let u = 2; u <= 12; u++) {
+  const rows = (sourceArchive[String(u)]?.sections?.vocabulary || [])
+    .filter(line => /^\[TABLE\]\s*\d+\.?/.test(line));
+  const cards = rows.map(line => {
+    const cells = line.replace(/^\[TABLE\]\s*/, "").split("|").map(x => x.trim());
+    if (cells.length < 5) return null;
+    return [cells[1], cells[3], cells[2], cells[4]];
+  }).filter(card => card && card[0] && card[1] && card[3]);
+  if (cards.length) {
+    vocabularyData[u] = cards;
+    const pool = cards.filter(c => c[0] && c[3]);
+    const questions = pool.slice(0, Math.min(12, pool.length)).map((card, idx) => {
+      const distractors = pool.filter(x => x[0] !== card[0]).slice((idx * 3) % Math.max(1,pool.length-3), (idx * 3) % Math.max(1,pool.length-3) + 3);
+      const options = [card[3], ...distractors.map(x => x[3])].slice(0,4);
+      const rotated = options.map((v,j)=>({v, key:j})).sort((a,b)=>a.v.localeCompare(b.v));
+      return {q:`What is the meaning of “${card[0]}”?`,o:rotated.map(x=>x.v),a:rotated.findIndex(x=>x.key===0),why:`${card[0]} means ${card[3]}.`};
+    });
+    if (questions.length) vocabularyPracticeSets[u] = [{title:"Task 1 – Choose the correct meaning",questions}];
+  }
+}
+
 const sourceCategoryLabels = {
  vocabulary:"Vocabulary", grammar:"Grammar", pronunciation:"Pronunciation",
  communication:"Communication", reading:"Reading", listening:"Listening", writing:"Writing", test:"Test for Unit"
@@ -1692,13 +1732,14 @@ function renderArchiveCategory(el,id){
  const entry=sourceArchive[String(currentUnit)];
  let items=entry?.sections?.[id]||[];
  if(!items.length && id!=="test") items=(entry?.all||[]).slice(0,80);
- if(id==="test") items=(entry?.all||[]).filter(x=>/^(?:Exercise|EXERCISE)\s*\d+/i.test(x)||/^\[TABLE\]/.test(x));
- const groups=archiveGroups(items,24);
+ if(id==="test") items=(entry?.all||[]).filter(x=>/^(?:Exercise|EXERCISE)\s*\d+/i.test(x));
+ const groups=archiveGroups(items,18);
  const title=sourceCategoryLabels[id]||"Unit Test";
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${title} – Unit ${currentUnit}</h3><p>Source: ${entry?.source||"Student source file"}. Complete each task separately.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
- <div class="notice"><strong>Source note:</strong> These tasks are extracted from the corresponding student Unit file. They are not labelled as the original MLH Test for Unit unless that exact MLH test and its answer key have been verified. Tasks without a verified key use self-check; no answer is invented.</div>
- <div class="review-set-grid">${groups.map((g,i)=>`<article class="review-set available"><div style="font-size:25px">${sourceCategoryIcons[id]||"📝"}</div><span class="review-status">Source task</span><h4>Task ${i+1}</h4><p>${escArchive(g.title)}</p><div class="set-meta">${g.items.length} source lines</div><button onclick="openArchiveTask('${id}',${i})">Start Task ${i+1} →</button></article>`).join("")}</div>
- ${groups.length?"":'<div class="notice">Không tìm thấy nội dung được phân loại riêng cho mục này trong file HS. Hãy kiểm tra tài liệu nguồn trước khi bổ sung.</div>'}`;
+ el.innerHTML=`
+ <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · ${title.toUpperCase()}</span><h3>${title} – Unit ${currentUnit}</h3><p>Choose one task at a time. Each task is based on the supplied student material.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+ <section class="content-card archive-intro"><h3>${sourceCategoryIcons[id]||"📝"} ${title} practice</h3><p>Work through the tasks in order. Open a task to view the original instructions and questions.</p><div class="archive-source-meta">Source: ${escArchive(entry?.source||"Student source file")}</div></section>
+ <div class="exercise-list archive-task-list">${groups.map((g,i)=>`<article class="exercise-item archive-exercise-item"><div class="ex-icon">${sourceCategoryIcons[id]||"📝"}</div><div class="ex-body"><span class="status-ready">TASK ${i+1}</span><h4>${escArchive(g.title)}</h4><p>${g.items.length} content lines · Source-based activity</p></div><button onclick="openArchiveTask('${id}',${i})">Start Task ${i+1} →</button></article>`).join("")}</div>
+ ${groups.length?"":'<div class="notice">No source activity was found for this section in the attached file.</div>'}`;
  window.currentArchiveGroups=groups;
 }
 function escArchive(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -1706,13 +1747,21 @@ function openArchiveTask(id,index){
  const entry=sourceArchive[String(currentUnit)];
  let items=entry?.sections?.[id]||[];
  if(!items.length && id!=="test") items=(entry?.all||[]).slice(0,80);
- if(id==="test") items=(entry?.all||[]).filter(x=>/^(?:Exercise|EXERCISE)\s*\d+/i.test(x)||/^\[TABLE\]/.test(x));
- const groups=archiveGroups(items,24),g=groups[index]; if(!g)return;
+ if(id==="test") items=(entry?.all||[]).filter(x=>/^(?:Exercise|EXERCISE)\s*\d+/i.test(x));
+ const groups=archiveGroups(items,18),g=groups[index]; if(!g)return;
  const title=sourceCategoryLabels[id]||"Unit Test";
- document.getElementById("sectionContent").innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · TASK ${index+1}</span><h3>${escArchive(g.title)}</h3><p>${title} – source-based practice</p></div><button class="subpage-back" onclick="renderArchiveCategory(document.getElementById('sectionContent'),'${id}')">← Back to ${title}</button></div>
- <div class="self-check-label">SOURCE MATERIAL · CHECK AGAINST YOUR WORKSHEET</div>
- <div class="archive-source-list">${g.items.map((x,i)=>`<div class="quiz-question"><div>${escArchive(x)}</div></div>`).join("")}</div>
- <div class="notice">This page displays the original student-file material. Automatic marking is not enabled unless the corresponding teacher answer key has been verified. Use your teacher's answer key for checking.</div>
+ const rendered=g.items.map((line,i)=>{
+   const clean=String(line).replace(/^\[TABLE\]\s*/,"");
+   if(/^\[TABLE\]/.test(line)) return `<div class="archive-question-row">${escArchive(clean)}</div>`;
+   if(/^(?:Exercise|EXERCISE)\s*\d+/i.test(clean)) return `<h4 class="archive-exercise-heading">${escArchive(clean)}</h4>`;
+   if(/^[A-D]\./.test(clean)||/^\d+\./.test(clean)) return `<div class="archive-question-row">${escArchive(clean)}</div>`;
+   if(clean.length>180) return `<div class="archive-reading-text">${escArchive(clean)}</div>`;
+   return `<p class="archive-instruction">${escArchive(clean)}</p>`;
+ }).join("");
+ document.getElementById("sectionContent").innerHTML=`
+ <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · ${title.toUpperCase()} · TASK ${index+1}</span><h3>${escArchive(g.title)}</h3><p>Read the instructions and complete the activity.</p></div><button class="subpage-back" onclick="renderArchiveCategory(document.getElementById('sectionContent'),'${id}')">← Back to ${title}</button></div>
+ <section class="content-card archive-task-content"><div class="archive-task-top"><span class="status-ready">TASK ${index+1}</span><span class="small-muted">${g.items.length} source lines</span></div><div class="archive-source-content">${rendered}</div></section>
+ <div class="notice">This activity is displayed from the student source file. Automatic marking is enabled only when a verified teacher answer key is available. Otherwise, use Self-check with your teacher's key.</div>
  <button class="action review-back" onclick="renderArchiveCategory(document.getElementById('sectionContent'),'${id}')">← Back to ${title}</button>`;
 }
 function openReview(n){
