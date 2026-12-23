@@ -412,6 +412,15 @@ footer{
 }
 .writing-entry-label{display:block;margin-top:12px;font-weight:700;font-size:14px}
 
+.quiz-option.correct,.listening-q .quiz-option.correct{
+  background:#e7f8ed!important;border:2px solid #16865b!important;color:#145c3e!important;
+}
+.quiz-option.incorrect,.listening-q .quiz-option.incorrect{
+  background:#fff0f0!important;border:2px solid #d92d20!important;color:#9b1c16!important;
+}
+.quiz-option.correct span,.quiz-option.incorrect span{font-weight:700}
+.feedback.correct{background:#e7f8ed!important;border-left:5px solid #16865b!important;color:#145c3e!important;padding:12px;border-radius:9px}
+.feedback.incorrect{background:#fff0f0!important;border-left:5px solid #d92d20!important;color:#9b1c16!important;padding:12px;border-radius:9px}
 </style>
 </head>
 <body>
@@ -962,7 +971,7 @@ function renderListeningTask(){
     ${t.questions.map((q,i)=>`
       <div class="listening-q">
         <strong>${i+1}. ${q.q}</strong>
-        ${q.o.map((o,j)=>`<label class="quiz-option"><input type="radio" name="listen_${i}" value="${j}" ${st.answers[i]===j?"checked":""} ${st.checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join("")}
+        ${q.o.map((o,j)=>`<label class="quiz-option ${st.checked&&t.answers?(j===t.answers[i]?"correct":(st.answers[i]===j?"incorrect":"")):""}"><input type="radio" name="listen_${i}" value="${j}" ${st.answers[i]===j?"checked":""} ${st.checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}${st.checked&&t.answers&&j===t.answers[i]?" ✓ Correct":st.checked&&t.answers&&st.answers[i]===j?" ✗ Your answer":""}</span></label>`).join("")}
         ${st.checked&&t.answers?`<div class="feedback">${st.answers[i]===t.answers[i]?"✓ Correct":"✗ Incorrect"}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+t.answers[i])}. ${q.o[t.answers[i]]}</p></div>`:""}
       </div>`).join("")}
     <div class="quiz-actions">
@@ -988,7 +997,7 @@ function renderSourceCategory(el,id){
  if(id==="listening"){renderOfficialListening(el);return;}
  const titles={communication:"Communication",listening:"Listening",reading:"Reading",writing:"Writing"};
  const sets=supplementaryExercises[id]||[];
- el.innerHTML=`<h3>${titles[id]} – Unit ${currentUnit}</h3>
+ el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${titles[id]} – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
  <p class="review-intro">Read the text carefully and complete each task. Each task starts from Question 1. These are extra practice activities.</p>
  <div class="review-set-grid">${sets.map((x,i)=>`<article class="review-set available">
  <div style="font-size:25px">${id==="communication"?"💬":id==="listening"?"🎧":id==="reading"?"📖":"✍️"}</div>
@@ -1014,7 +1023,7 @@ function openSupplementaryExercise(category,index){
  startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài luyện bổ trợ – Unit 1.");
 }
 function renderWritingSet(el,set){
- el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to Tasks</button>
+ el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · WRITING</span><h3>${set.title}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to Writing Tasks</button>
  <h3>${set.title}</h3><span class="self-check-label">SELF-CHECK · NO AUTOMATIC SCORE</span><p>Write your answers in your notebook. Then click “Show Suggested Answer” and compare your work with the model answer. Correct your work if needed.</p>
  ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><label class="writing-entry-label" for="writing-${i}">Your answer:</label><textarea id="writing-${i}" class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div></div>`).join("")}`;
 }
@@ -1123,12 +1132,12 @@ function speakPronunciation(text,lang="en-GB",rate=0.82){
 function renderPronunciation(el){
   const data=pronunciationUnits[currentUnit];
   if(!data){
-    el.innerHTML=`<h3>🔊 Pronunciation – Unit ${currentUnit}</h3>
+    el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>🔊 Pronunciation – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
       <div class="notice">Nội dung phát âm của Unit ${currentUnit} sẽ được bổ sung sau khi đối chiếu tài liệu và bài nghe chính thức.</div>`;
     return;
   }
   el.innerHTML=`
-    <h3>🔊 Pronunciation – Unit ${currentUnit}</h3>
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>🔊 Pronunciation – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     <h4>${data.title}</h4>
     <p>${data.intro}</p>
     <div class="pronunciation-groups">
@@ -1446,6 +1455,7 @@ function renderQuiz(el){
   if(!s||!q)return;
   const answered=Object.keys(s.answers).length;
   el.innerHTML=`
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${s.title}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     ${s.result!==undefined?`<div class="result-summary"><div><h3>Task result</h3><p><strong>${s.result} / ${s.questions.length}</strong> correct answers</p><p class="result-detail">${s.questions.length-s.result} incorrect · ${Math.round(s.result/s.questions.length*100)}% correct</p></div><div class="result-score">${(s.result/s.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div>`:""}
     <div class="quiz-top"><div><span class="tag">${s.title}</span><h3>${s.title}</h3></div><strong>Question ${s.index+1}/${s.questions.length}</strong></div>
     <p>${s.description}</p>
