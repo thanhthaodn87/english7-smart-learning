@@ -412,6 +412,45 @@ footer{
 }
 .writing-entry-label{display:block;margin-top:12px;font-weight:700;font-size:14px}
 
+
+/* Consistent, high-contrast answer feedback across all auto-graded sections */
+.quiz-option.correct,
+.quiz-option.correct:has(input:checked),
+.listening-q .quiz-option.correct,
+.listening-q .quiz-option.correct:has(input:checked) {
+  background:#e5f7eb!important;
+  border:2px solid #16865b!important;
+  color:#145c3e!important;
+  box-shadow:inset 5px 0 0 #16865b!important;
+}
+.quiz-option.incorrect,
+.quiz-option.incorrect:has(input:checked),
+.listening-q .quiz-option.incorrect,
+.listening-q .quiz-option.incorrect:has(input:checked) {
+  background:#fff0f0!important;
+  border:2px solid #d92d20!important;
+  color:#9b1c16!important;
+  box-shadow:inset 5px 0 0 #d92d20!important;
+}
+.quiz-option.correct span {color:#145c3e!important;font-weight:800!important}
+.quiz-option.incorrect span {color:#9b1c16!important;font-weight:800!important}
+.feedback.correct {
+  background:#e5f7eb!important;border:2px solid #16865b!important;
+  border-left:6px solid #16865b!important;color:#145c3e!important;
+  padding:12px 14px;border-radius:10px;font-weight:700;
+}
+.feedback.incorrect {
+  background:#fff0f0!important;border:2px solid #d92d20!important;
+  border-left:6px solid #d92d20!important;color:#9b1c16!important;
+  padding:12px 14px;border-radius:10px;font-weight:700;
+}
+.answer-input.answer-correct {
+  background:#e5f7eb!important;border:2px solid #16865b!important;color:#145c3e!important;
+}
+.answer-input.answer-incorrect {
+  background:#fff0f0!important;border:2px solid #d92d20!important;color:#9b1c16!important;
+}
+
 </style>
 </head>
 <body>
@@ -962,7 +1001,7 @@ function renderListeningTask(){
       <div class="listening-q">
         <strong>${i+1}. ${q.q}</strong>
         ${q.o.map((o,j)=>`<label class="quiz-option"><input type="radio" name="listen_${i}" value="${j}" ${st.answers[i]===j?"checked":""} ${st.checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join("")}
-        ${st.checked&&t.answers?`<div class="feedback">${st.answers[i]===t.answers[i]?"✓ Correct":"✗ Incorrect"}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+t.answers[i])}. ${q.o[t.answers[i]]}</p></div>`:""}
+        ${st.checked&&t.answers?`<div class="feedback ${st.answers[i]===t.answers[i]?"correct":"incorrect"}">${st.answers[i]===t.answers[i]?"✓ Correct":"✗ Incorrect"}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+t.answers[i])}. ${q.o[t.answers[i]]}</p></div>`:""}
       </div>`).join("")}
     <div class="quiz-actions">
       ${!st.checked?`<button class="action green" onclick="checkListeningTask()">Check answers</button>`:`<button class="action green" onclick="resetListeningTask()">Try again</button>`}
@@ -1214,7 +1253,7 @@ function renderPronunciationQuiz(el,questions){
           <button class="action audio-button" onclick="speakPronunciation('${q.q.replace(/'/g,"\\\\'")}')">🔊 Listen</button>
         </div>
         <p><strong>${q.q}</strong></p>
-        ${q.opts.map((o,i)=>`<label class="quiz-option"><input type="radio" name="pronAnswer" value="${i}" ${answers[index]===i?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join("")}
+        ${q.opts.map((o,i)=>`<label class="quiz-option ${checked?(i===q.a?"correct":(answers[index]===i?"incorrect":"")):""}"><input type="radio" name="pronAnswer" value="${i}" ${answers[index]===i?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o}${checked&&i===q.a?" ✓ CORRECT ANSWER":checked&&answers[index]===i?" ✗ YOUR ANSWER":""}</span></label>`).join("")}
         ${checked?`<div class="feedback">${answers[index]===q.a?"✓ Chính xác!":"✗ Chưa đúng."}<p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`:""}
       </div>
       <div class="quiz-actions">
@@ -1229,7 +1268,7 @@ function renderPronunciationQuiz(el,questions){
       if(index<questions.length-1){index++;checked=false;draw();}
       else{
         const score=questions.reduce((s,q,i)=>s+(answers[i]===q.a?1:0),0);
-        el.innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${questions.length}</strong> correct answers</p><p class="result-detail">${questions.length-score} incorrect · ${Math.round(score/questions.length*100)}% correct</p></div><div class="result-score">${(score/questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><button class="action green" id="pronAgain">Try again</button><h4>Answer review</h4><div class="result-review">${questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q.q}</strong><p class="feedback">${answers[i]===q.a?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`).join("")}</div>`;
+        el.innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${questions.length}</strong> correct answers</p><p class="result-detail">${questions.length-score} incorrect · ${Math.round(score/questions.length*100)}% correct</p></div><div class="result-score">${(score/questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><button class="action green" id="pronAgain">Try again</button><h4>Answer review</h4><div class="result-review">${questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q.q}</strong><p class="feedback ${answers[i]===q.a?"correct":"incorrect"}">${answers[i]===q.a?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`).join("")}</div>`;
         el.querySelector("#pronAgain").onclick=()=>{index=0;answers={};checked=false;draw();};
       }
     };
@@ -1449,8 +1488,8 @@ function renderGrammarQuestion(){
     <div class="quiz-top"><strong>Question ${s.index+1} of ${s.set.questions.length}</strong><span>${Object.keys(s.answers).length} câu đã làm</span></div>
     <div class="progress"><div style="width:${Object.keys(s.answers).length/s.set.questions.length*100}%"></div></div>
     <div class="quiz-question"><strong>${s.index+1}. ${q[0]}</strong>
-    ${isMC?q[1].map((o,j)=>`<label class="quiz-option"><input type="radio" name="gans" value="${j}" ${answer===j?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join(""):`<input class="answer-input" id="grammarTextAnswer" value="${answer||""}" placeholder="Nhập câu trả lời..." ${checked?"disabled":""}>`}
-    ${checked?`<div class="feedback">${grammarAnswerCorrect(s,s.index)?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Correct answer:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`:""}</div>
+    ${isMC?q[1].map((o,j)=>`<label class="quiz-option ${checked?(j===q[2]?"correct":(answer===j?"incorrect":"")):""}"><input type="radio" name="gans" value="${j}" ${answer===j?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}${checked&&j===q[2]?" ✓ CORRECT ANSWER":checked&&answer===j?" ✗ YOUR ANSWER":""}</span></label>`).join(""):`<input class="answer-input ${checked?(grammarAnswerCorrect(s,s.index)?"answer-correct":"answer-incorrect"):""}" id="grammarTextAnswer" value="${answer||""}" placeholder="Write your answer..." ${checked?"disabled":""}>`}
+    ${checked?`<div class="feedback ${grammarAnswerCorrect(s,s.index)?"correct":"incorrect"}">${grammarAnswerCorrect(s,s.index)?"✓ Correct!":"✗ Incorrect."}<p><strong>Correct answer:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`:""}</div>
     <div class="quiz-actions">
       <button class="action" onclick="grammarMove(-1)" ${s.index===0?"disabled":""}>← Previous</button>
       ${!checked?`<button class="action green" onclick="checkGrammarAnswer()">Check answer</button>`:`<button class="action green" onclick="grammarMove(1)">${s.index===s.set.questions.length-1?"View results":"Next →"}</button>`}
@@ -1478,7 +1517,7 @@ function grammarMove(dir){
   if(s.index===s.set.questions.length-1&&dir>0){
     const score=s.set.questions.reduce((a,q,i)=>a+(grammarAnswerCorrect(s,i)?1:0),0);
     const wrong=s.set.questions.length-score;
-    document.getElementById("sectionContent").innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${s.set.questions.length}</strong> correct answers</p><p class="result-detail">${wrong} incorrect · ${Math.round(score/s.set.questions.length*100)}% correct</p></div><div class="result-score">${(score/s.set.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><div class="quiz-actions"><button class="action green" onclick="startGrammarSet(${grammarExerciseSets[currentUnit].indexOf(s.set)})">Try again</button><button class="action" onclick="renderGrammar(document.getElementById('sectionContent'))">Choose another task</button></div><h4>Answer review</h4><div class="result-review">${s.set.questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q[0]}</strong><p class="feedback">${grammarAnswerCorrect(s,i)?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`).join("")}</div>`;
+    document.getElementById("sectionContent").innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${s.set.questions.length}</strong> correct answers</p><p class="result-detail">${wrong} incorrect · ${Math.round(score/s.set.questions.length*100)}% correct</p></div><div class="result-score">${(score/s.set.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><div class="quiz-actions"><button class="action green" onclick="startGrammarSet(${grammarExerciseSets[currentUnit].indexOf(s.set)})">Try again</button><button class="action" onclick="renderGrammar(document.getElementById('sectionContent'))">Choose another task</button></div><h4>Answer review</h4><div class="result-review">${s.set.questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q[0]}</strong><p class="feedback ${grammarAnswerCorrect(s,i)?"correct":"incorrect"}">${grammarAnswerCorrect(s,i)?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`).join("")}</div>`;
     return;
   }
   s.index=Math.max(0,Math.min(s.set.questions.length-1,s.index+dir));renderGrammarQuestion();
