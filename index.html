@@ -412,45 +412,6 @@ footer{
 }
 .writing-entry-label{display:block;margin-top:12px;font-weight:700;font-size:14px}
 
-.quiz-option.correct,.listening-q .quiz-option.correct{
-  background:#e7f8ed!important;border:2px solid #16865b!important;color:#145c3e!important;
-}
-.quiz-option.incorrect,.listening-q .quiz-option.incorrect{
-  background:#fff0f0!important;border:2px solid #d92d20!important;color:#9b1c16!important;
-}
-.quiz-option.correct span,.quiz-option.incorrect span{font-weight:700}
-.feedback.correct{background:#e7f8ed!important;border-left:5px solid #16865b!important;color:#145c3e!important;padding:12px;border-radius:9px}
-.feedback.incorrect{background:#fff0f0!important;border-left:5px solid #d92d20!important;color:#9b1c16!important;padding:12px;border-radius:9px}
-
-/* Final, high-contrast answer feedback */
-.listening-q label.quiz-option.correct,
-.listening-q label.quiz-option.correct:has(input),
-.quiz-option.correct{
-  background:#e5f7eb!important;
-  border:2px solid #16865b!important;
-  color:#145c3e!important;
-  box-shadow:inset 5px 0 0 #16865b!important;
-}
-.listening-q label.quiz-option.incorrect,
-.listening-q label.quiz-option.incorrect:has(input),
-.quiz-option.incorrect{
-  background:#fff0f0!important;
-  border:2px solid #d92d20!important;
-  color:#9b1c16!important;
-  box-shadow:inset 5px 0 0 #d92d20!important;
-}
-.listening-q label.quiz-option.correct span,
-.quiz-option.correct span{color:#145c3e!important;font-weight:800!important}
-.listening-q label.quiz-option.incorrect span,
-.quiz-option.incorrect span{color:#9b1c16!important;font-weight:800!important}
-.subpage-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.test-section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
-.test-section h4{margin-top:0}
-
-
-.test-part-heading{margin:18px 0 14px;padding:16px 18px;border:1px solid #c9d9ef;border-left:5px solid #3267a8;border-radius:12px;background:#f2f6fc}
-.test-part-heading h3{margin:7px 0 4px;color:#1e477d;font-size:20px}
-.test-part-heading p{margin:0;color:#52657d;font-size:14px}
 </style>
 </head>
 <body>
@@ -771,7 +732,8 @@ const learningCategories=[
   {id:"listening",icon:"🎧",title:"Listening",desc:"Listen to the Unit audio, answer the questions and check your score.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Start Listening"},
   {id:"reading",icon:"📖",title:"Reading",desc:"Read signs and texts, complete passages and answer questions.",ready:u=>u===1,button:"Start Reading"},
   {id:"writing",icon:"✍️",title:"Writing",desc:"Reorder words, write sentences, make questions and rewrite sentences.",ready:u=>u===1,button:"Start Writing"},
-  {id:"practice",icon:"🏆",title:"Unit Test",desc:"Take one integrated test with vocabulary, pronunciation, grammar, communication and reading tasks.",ready:u=>u===1||u===2,button:"Start Unit Test"}
+  {id:"practice",icon:"🧩",title:"Unit Test",desc:"Take a mixed test covering vocabulary, pronunciation and language use.",ready:u=>u===1||u===2,button:"Start Unit Test"},
+  {id:"test",icon:"🏆",title:"Unit Test",desc:"A complete test following the source format for each Unit.",ready:u=>false,button:"Coming Soon"}
 ];
 function renderLearningHub(){
   const content=document.getElementById("sectionContent");
@@ -799,6 +761,7 @@ function openLearningCategory(id){
   else if(id==="reading")renderSourceCategory(content,"reading");
   else if(id==="writing")renderSourceCategory(content,"writing");
   else if(id==="practice")renderUnitTest(content);
+  else if(id==="test")renderUnitTest(content);
 }
 
 const supplementaryExercises={
@@ -991,7 +954,7 @@ function renderListeningTask(){
   el.innerHTML=`
     <div class="subpage-head">
       <div><span class="tag">UNIT ${currentUnit} · LISTENING</span><h3>${t.title}</h3></div>
-      <div class="subpage-actions"><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button><button class="action" onclick="renderOfficialListening(document.getElementById('sectionContent'))">Back to Listening Tasks</button></div>
+      <button class="subpage-back" onclick="renderOfficialListening(document.getElementById('sectionContent'))">← Back to listening tasks</button>
     </div>
     <div class="listening-instructions">${t.instructions} You can play the audio more than once.</div>
     <div class="listening-task"><audio controls preload="metadata" src="${t.file}">Your browser does not support audio.</audio></div>
@@ -999,14 +962,14 @@ function renderListeningTask(){
     ${t.questions.map((q,i)=>`
       <div class="listening-q">
         <strong>${i+1}. ${q.q}</strong>
-        ${q.o.map((o,j)=>`<label style="${st.checked&&t.answers?(j===t.answers[i]?"background:#e7f8ed;border:2px solid #16865b;color:#145c3e;font-weight:700":(st.answers[i]===j?"background:#fff0f0;border:2px solid #d92d20;color:#9b1c16;font-weight:700":"")):""}" class="quiz-option ${st.checked&&t.answers?(j===t.answers[i]?"correct":(st.answers[i]===j?"incorrect":"")):""}"><input type="radio" name="listen_${i}" value="${j}" ${st.answers[i]===j?"checked":""} ${st.checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}${st.checked&&t.answers&&j===t.answers[i]?" ✓ CORRECT ANSWER":st.checked&&t.answers&&st.answers[i]===j?" ✗ YOUR ANSWER":""}</span></label>`).join("")}
+        ${q.o.map((o,j)=>`<label class="quiz-option"><input type="radio" name="listen_${i}" value="${j}" ${st.answers[i]===j?"checked":""} ${st.checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join("")}
         ${st.checked&&t.answers?`<div class="feedback">${st.answers[i]===t.answers[i]?"✓ Correct":"✗ Incorrect"}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+t.answers[i])}. ${q.o[t.answers[i]]}</p></div>`:""}
       </div>`).join("")}
     <div class="quiz-actions">
       ${!st.checked?`<button class="action green" onclick="checkListeningTask()">Check answers</button>`:`<button class="action green" onclick="resetListeningTask()">Try again</button>`}
-      <button class="action" onclick="renderOfficialListening(document.getElementById('sectionContent'))">Back to Listening Tasks</button><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button>
+      <button class="action" onclick="renderOfficialListening(document.getElementById('sectionContent'))">Back to listening tasks</button>
     </div>
-    ${st.checked&&!t.answers?`<div class="notice">${t.answerNote||"The answer key has not been provided, so automatic marking is not available for this task yet."} The selected answers cannot be coloured as correct or incorrect until the official answer key is available.</div>`:""}
+    ${st.checked&&!t.answers?`<div class="notice">${t.answerNote||"The answer key has not been provided, so automatic marking is not available for this task yet."}</div>`:""}
   `;
   el.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",e=>{
     const i=Number(e.target.name.split("_")[1]);st.answers[i]=Number(e.target.value);
@@ -1025,7 +988,7 @@ function renderSourceCategory(el,id){
  if(id==="listening"){renderOfficialListening(el);return;}
  const titles={communication:"Communication",listening:"Listening",reading:"Reading",writing:"Writing"};
  const sets=supplementaryExercises[id]||[];
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${titles[id]} – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+ el.innerHTML=`<h3>${titles[id]} – Unit ${currentUnit}</h3>
  <p class="review-intro">Read the text carefully and complete each task. Each task starts from Question 1. These are extra practice activities.</p>
  <div class="review-set-grid">${sets.map((x,i)=>`<article class="review-set available">
  <div style="font-size:25px">${id==="communication"?"💬":id==="listening"?"🎧":id==="reading"?"📖":"✍️"}</div>
@@ -1038,7 +1001,7 @@ function openSupplementaryExercise(category,index){
  const set=supplementaryExercises[category][index],el=document.getElementById("sectionContent");
  if(set.kind==="writing"){renderWritingSet(el,set);return;}
  if(set.kind==="listening"){
-  el.innerHTML=`<button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button><button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'listening')">Back to Listening</button>
+  el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'listening')">← Back to Listening</button>
   <h3>${set.title}</h3><p>Listen at least twice before answering the questions.</p>
   <button class="action green" onclick="speakPronunciation(${JSON.stringify(set.script).replace(/</g,"\\u003c")},'en-GB',0.88)">🔊 Phát bài nghe</button>
   <button class="action" onclick="document.getElementById('listenScript').hidden=false">Hiện lời thoại (sau khi làm)</button>
@@ -1046,12 +1009,12 @@ function openSupplementaryExercise(category,index){
   startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài nghe bổ trợ – Unit 1.");
   return;
  }
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · ${category.toUpperCase()}</span><h3>${set.title}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'${category}')">Back to ${category[0].toUpperCase()+category.slice(1)} Tasks</button>
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'${category}')">← Back to Tasks</button>
  <h3>${set.title}</h3>${set.passage?`<div class="quiz-question">${set.passage}</div>`:""}<div id="suppQuiz"></div>`;
  startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài luyện bổ trợ – Unit 1.");
 }
 function renderWritingSet(el,set){
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · WRITING</span><h3>${set.title}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">Back to Writing Tasks</button>
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to Tasks</button>
  <h3>${set.title}</h3><span class="self-check-label">SELF-CHECK · NO AUTOMATIC SCORE</span><p>Write your answers in your notebook. Then click “Show Suggested Answer” and compare your work with the model answer. Correct your work if needed.</p>
  ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><label class="writing-entry-label" for="writing-${i}">Your answer:</label><textarea id="writing-${i}" class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div></div>`).join("")}`;
 }
@@ -1062,9 +1025,9 @@ const unitTestQuestions={
   2:[
     {q:"Choose the word whose underlined part is pronounced differently: myth, cycling, itchy, allergy. Which word has a different vowel sound in the underlined part?",o:["myth","cycling","itchy","allergy"],a:1,why:"The underlined y in cycling is pronounced /aɪ/, unlike the short /ɪ/ sound in the other words."},
     {q:"Choose the word whose underlined part is pronounced differently: headache, spread, health, weak.",o:["headache","spread","health","weak"],a:3,why:"Weak has the /iː/ sound; the others have /e/."},
-    {q:"Choose the word whose underlined part is pronounced differently: fat, leaf, of, safe.",o:["fat","leaf","of","safe"],a:2,why:"Of has the vowel sound /ɒ/ or /əv/ depending on accent; the other underlined vowel sounds differ. Check the target sound in the worksheet."},
+    {q:"Choose the word whose underlined part is pronounced differently: fat, leaf, of, safe.",o:["fat","leaf","of","safe"],a:2,why:"Of has a different vowel sound from the other choices."},
     {q:"Choose the word whose underlined part is pronounced differently: flu, sunburn, junk, much.",o:["flu","sunburn","junk","much"],a:0,why:"Flu has /uː/; the other words contain /ʌ/."},
-    {q:"Choose the word whose underlined part is pronounced differently: wash, wear, wake, wrap.",o:["wash","wear","wake","wrap"],a:1,why:"Wear begins with /w/ but its vowel is /eə/; the other choices have different /w/ plus vowel patterns."},
+    {q:"Choose the word whose underlined part is pronounced differently: wash, wear, wake, wrap.",o:["wash","wear","wake","wrap"],a:1,why:"Wear has a different vowel sound."},
     {q:"Choose the odd one out.",o:["running","coughing","cycling","swimming"],a:1,why:"Coughing is a symptom; the others are physical activities."},
     {q:"Choose the odd one out.",o:["vegetables","fish","fried chicken","fruits"],a:2,why:"Fried chicken is not usually grouped with healthy basic foods in this set."},
     {q:"Choose the odd one out.",o:["cold","cough","stuffy nose","sunburn"],a:3,why:"Sunburn is caused by too much sun exposure; the others are common illness symptoms."},
@@ -1077,55 +1040,53 @@ const unitTestQuestions={
     {q:"Your eyes look very ______. Let your eyes rest and watch less TV.",o:["tired","dim","active","tidy"],a:0,why:"Tired describes eyes that need rest."}
   ]
 };
-function buildIntegratedUnitTest(unit){
- const all=[];
- const add=(part,items,sourceKey=part)=>items.forEach(q=>all.push({...q,part,sourceKey}));
- // Arrange the integrated test into clear skill-based parts.
- // Existing Unit Test questions are classified by their source structure, not rewritten.
- if(unit===2){
-   const base=unitTestQuestions[unit]||[];
-   add("Pronunciation",base.slice(0,5),"Mixed language use");
-   add("Vocabulary",base.slice(5,10),"Mixed language use");
-   add("Grammar",base.slice(10),"Mixed language use");
- }else{
-   add("Grammar",unitTestQuestions[unit]||[],"Mixed language use");
- }
- (vocabularyPracticeSets[unit]||[]).forEach(set=>add("Vocabulary",set.questions||[]));
- const pron=pronunciationUnits[unit];
- if(pron)add("Pronunciation",(pron.practice||[]).map(q=>({q:q.q,o:q.opts,a:q.a,why:q.why})));
- add("Grammar",(practiceQuestions[unit]||[]));
- if(unit===1){
-   (supplementaryExercises.communication||[]).forEach(set=>add("Communication",set.questions||[]));
-   (supplementaryExercises.reading||[]).forEach(set=>add("Reading",set.questions||[]));
- }
- (grammarExerciseSets[unit]||[]).filter(set=>set.type==="mc").forEach(set=>{
-   (set.questions||[]).forEach(q=>{
-     if(Array.isArray(q)&&q.length>=3)add("Grammar",[{q:q[0],o:q[1],a:q[2],why:"Choose the correct grammatical form."}]);
-     else if(q&&q.o&&Number.isInteger(q.a))add("Grammar",[{q:q.q,o:q.o,a:q.a,why:q.why||"Review the grammar rule for this item."}]);
-   });
- });
- // Remove exact duplicate prompts within the same skill part.
- const seen=new Set();
- const filtered=all.filter(q=>{
-   if(!q||!Array.isArray(q.o)||!Number.isInteger(q.a)||!q.q)return false;
-   const key=q.sourceKey+"|"+q.q.toLowerCase().replace(/\s+/g," ").trim();
-   if(seen.has(key))return false;seen.add(key);return true;
- });
- const order={Vocabulary:0,Pronunciation:1,Grammar:2,Communication:3,Reading:4};
- return filtered.map((q,i)=>({...q,_order:order[q.part]??99,_sourceOrder:i}))
-   .sort((a,b)=>a._order-b._order||a._sourceOrder-b._sourceOrder)
-   .map(({_order,_sourceOrder,sourceKey,...q})=>q);
+
+// Unit Test is divided into independently submittable tasks.
+// When a complete 103-question bank is supplied, retain the five source sections and their question counts.
+function getUnitTestTasks(questions){
+  if(!questions||!questions.length)return [];
+  const sourceSections=[
+    {title:"Task 1 – Vocabulary",count:24},
+    {title:"Task 2 – Pronunciation",count:20},
+    {title:"Task 3 – Grammar",count:40},
+    {title:"Task 4 – Communication",count:10},
+    {title:"Task 5 – Reading",count:9}
+  ];
+  if(questions.length===103){
+    let start=0;
+    return sourceSections.map(section=>{
+      const items=questions.slice(start,start+section.count);start+=section.count;
+      return {...section,questions:items};
+    });
+  }
+  const tasks=[];
+  for(let start=0;start<questions.length;start+=20){
+    const items=questions.slice(start,start+20);
+    tasks.push({title:`Task ${tasks.length+1}`,count:items.length,questions:items});
+  }
+  return tasks;
 }
+let activeUnitTestTaskIndex=0;
 function renderUnitTest(el){
- const questions=buildIntegratedUnitTest(currentUnit);
- const writingSets=(supplementaryExercises.writing||[]);
- const writingItems=writingSets.flatMap(set=>set.items||[]).slice(0,8);
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>An integrated test covering the available skills in this Unit. The score for auto-marked questions appears at the top of the results.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
- <div class="notice"><strong>Test structure:</strong> Part A – Vocabulary · Part B – Pronunciation · Part C – Grammar · Part D – Communication · Part E – Reading · Part F – Writing (self-check). Writing is a self-check section and is not included in the automatic score.</div>
- <div class="test-section"><h4>Integrated multiple-choice test (${questions.length} questions)</h4><p>The questions are arranged by skill. A new Part heading appears when you move to the next skill. Answer all questions, then submit to see your score and answer review.</p>
- <button class="action green" onclick="startQuiz(document.getElementById('unitTestQuiz'),buildIntegratedUnitTest(currentUnit),'Unit ${currentUnit} Test','Choose the best answer for each question.')">Start / Restart Test</button><div id="unitTestQuiz"></div></div>
- ${writingItems.length?`<div class="test-section"><h4>Part F – Writing (Self-check)</h4><p>Write your answers, then reveal the suggested answers and compare your work. This part is not automatically scored.</p>${writingItems.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><textarea class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div>`).join("")}</div>`:""}
- <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button>`;
+ const questions=unitTestQuestions[currentUnit]||[];
+ const tasks=getUnitTestTasks(questions);
+ if(!tasks.length){
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>Test questions are being added from the official Test for Unit material.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><div class="notice">Chưa có ngân hàng câu hỏi đã xác minh cho Unit ${currentUnit}. Không hiển thị câu hỏi tự tạo thay cho tài liệu nguồn.</div>`;
+  return;
+ }
+ el.innerHTML=`
+  <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · TEST FOR UNIT</span><h3>Unit ${currentUnit} Test</h3><p>Choose a task below. Each task can be completed and submitted separately; you do not need to finish the whole test at once.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+  <div class="notice"><strong>How to complete:</strong> Select a task, answer all its questions, then submit that task. Your score and answer review will appear immediately. Other tasks remain available.</div>
+  <div class="learning-hub">${tasks.map((task,i)=>`<article class="learning-card ready"><div class="lc-icon">📝</div><span class="status-ready">${task.count} questions</span><h4>${task.title}</h4><p>Complete and submit this task independently.</p><button onclick="startUnitTestTask(${i})">Start Task ${i+1} →</button></article>`).join("")}</div>
+  <div id="unitTestQuiz"></div>`;
+}
+function startUnitTestTask(index){
+ const tasks=getUnitTestTasks(unitTestQuestions[currentUnit]||[]),task=tasks[index];
+ if(!task)return;
+ activeUnitTestTaskIndex=index;
+ const el=document.getElementById("unitTestQuiz");
+ el.scrollIntoView({behavior:"smooth",block:"start"});
+ startQuiz(el,task.questions,task.title,"Choose the best answer for each question. Submit this task when you have answered every question.");
 }
 
 function renderPracticeHub(el){
@@ -1204,12 +1165,12 @@ function speakPronunciation(text,lang="en-GB",rate=0.82){
 function renderPronunciation(el){
   const data=pronunciationUnits[currentUnit];
   if(!data){
-    el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>🔊 Pronunciation – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+    el.innerHTML=`<h3>🔊 Pronunciation – Unit ${currentUnit}</h3>
       <div class="notice">Nội dung phát âm của Unit ${currentUnit} sẽ được bổ sung sau khi đối chiếu tài liệu và bài nghe chính thức.</div>`;
     return;
   }
   el.innerHTML=`
-    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>🔊 Pronunciation – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+    <h3>🔊 Pronunciation – Unit ${currentUnit}</h3>
     <h4>${data.title}</h4>
     <p>${data.intro}</p>
     <div class="pronunciation-groups">
@@ -1247,10 +1208,10 @@ function renderPronunciationQuiz(el,questions){
         </div>
         <p><strong>${q.q}</strong></p>
         ${q.opts.map((o,i)=>`<label class="quiz-option"><input type="radio" name="pronAnswer" value="${i}" ${answers[index]===i?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join("")}
-        ${checked?`<div class="feedback ${answers[index]===q.a?"correct":"incorrect"}">${answers[index]===q.a?"✓ Correct!":"✗ Incorrect."}<p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`:""}
+        ${checked?`<div class="feedback">${answers[index]===q.a?"✓ Chính xác!":"✗ Chưa đúng."}<p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`:""}
       </div>
       <div class="quiz-actions">
-        <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button><button class="action" id="pronPrev" ${index===0?"disabled":""}>← Previous</button>
+        <button class="action" id="pronPrev" ${index===0?"disabled":""}>← Trước</button>
         ${!checked?`<button class="action green" id="pronCheck">Kiểm tra</button>`:`<button class="action green" id="pronNext">${index===questions.length-1?"View results":"Tiếp →"}</button>`}
       </div>
       <div class="small-muted">Đã trả lời: ${Object.keys(answers).length}/${questions.length}</div>`;
@@ -1261,7 +1222,7 @@ function renderPronunciationQuiz(el,questions){
       if(index<questions.length-1){index++;checked=false;draw();}
       else{
         const score=questions.reduce((s,q,i)=>s+(answers[i]===q.a?1:0),0);
-        el.innerHTML=`<button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button><div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${questions.length}</strong> correct answers</p><p class="result-detail">${questions.length-score} incorrect · ${Math.round(score/questions.length*100)}% correct</p></div><div class="result-score">${(score/questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><button class="action green" id="pronAgain">Try again</button><h4>Answer review</h4><div class="result-review">${questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q.q}</strong><p class="feedback">${answers[i]===q.a?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`).join("")}</div>`;
+        el.innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${questions.length}</strong> correct answers</p><p class="result-detail">${questions.length-score} incorrect · ${Math.round(score/questions.length*100)}% correct</p></div><div class="result-score">${(score/questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><button class="action green" id="pronAgain">Try again</button><h4>Answer review</h4><div class="result-review">${questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q.q}</strong><p class="feedback">${answers[i]===q.a?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`).join("")}</div>`;
         el.querySelector("#pronAgain").onclick=()=>{index=0;answers={};checked=false;draw();};
       }
     };
@@ -1527,10 +1488,8 @@ function renderQuiz(el){
   if(!s||!q)return;
   const answered=Object.keys(s.answers).length;
   el.innerHTML=`
-    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${s.title}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     ${s.result!==undefined?`<div class="result-summary"><div><h3>Task result</h3><p><strong>${s.result} / ${s.questions.length}</strong> correct answers</p><p class="result-detail">${s.questions.length-s.result} incorrect · ${Math.round(s.result/s.questions.length*100)}% correct</p></div><div class="result-score">${(s.result/s.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div>`:""}
-    ${q.part!== (s.questions[s.index-1]||{}).part?`<div class="test-part-heading"><span class="tag">UNIT ${currentUnit} TEST</span><h3>Part ${({"Vocabulary":"A","Pronunciation":"B","Grammar":"C","Communication":"D","Reading":"E"}[q.part]||"") } – ${q.part}</h3><p>${s.questions.filter(x=>x.part===q.part).length} questions in this part</p></div>`:""}
-    <div class="quiz-top"><div><span class="tag">${q.part||s.title}</span><h3>${s.title}</h3></div><strong>Question ${s.index+1}/${s.questions.length}</strong></div>
+    <div class="quiz-top"><div><span class="tag">${s.title}</span><h3>${s.title}</h3></div><strong>Question ${s.index+1}/${s.questions.length}</strong></div>
     <p>${s.description}</p>
     <div class="progress"><div style="width:${answered/s.questions.length*100}%"></div></div>
     <div class="quiz-question"><strong>${s.index+1}. ${q.q}</strong>
@@ -1552,7 +1511,11 @@ function submitQuiz(){
   if(Object.keys(quizState.answers).length!==quizState.questions.length){
     alert("Please answer all questions before submitting.");return;
   }
-  quizState.submitted=true;renderQuiz(document.getElementById("sectionContent"));
+  quizState.submitted=true;
+  if(/^Task \d+/.test(quizState.title)){
+    quizState.result=quizState.questions.reduce((sum,q,i)=>sum+(quizState.answers[i]===q.a?1:0),0);
+  }
+  renderQuiz(document.getElementById("sectionContent"));
 }
 function showQuizResult(){
   quizState.result=quizState.questions.reduce((sum,q,i)=>sum+(quizState.answers[i]===q.a?1:0),0);
