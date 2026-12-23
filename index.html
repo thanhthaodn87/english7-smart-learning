@@ -659,7 +659,7 @@ function renderProgram(){
         <span class="tag">${u.t===1?"HỌC KỲ I":"HỌC KỲ II"}</span>
         <h3>Unit ${u.n}: ${u.topic}</h3>
         <p>Vocabulary · Grammar · Skills · Practice</p>
-        <button onclick="openUnit(${u.n})">Vào bài học →</button>
+        <button onclick="openUnit(${u.n})">Start Learning →</button>
       </div>`;
 
     const review=reviews.find(r=>r.to===u.n);
@@ -670,7 +670,7 @@ function renderProgram(){
           <span class="tag">REVIEW ${review.n}</span>
           <h3>Review ${review.n}</h3>
           <p>Ôn tập Units ${review.from}–${review.to}.</p>
-          <button onclick="openReview(${review.n})">Ôn tập ngay →</button>
+          <button onclick="openReview(${review.n})">Start Review →</button>
         </div>`;
     }
   });
@@ -684,7 +684,7 @@ function renderReviews(){
       <div class="card-icon">🏆</div>
       <h3>Review ${r.n}</h3>
       <p>Ôn tập kiến thức Units ${r.from}–${r.to}.</p>
-      <button onclick="openReview(${r.n})">Bắt đầu →</button>
+      <button onclick="openReview(${r.n})">Start Review →</button>
     </div>
   `).join("");
 }
@@ -726,14 +726,14 @@ function closePanel(){
 
 const learningCategories=[
   {id:"vocabulary",icon:"🃏",title:"Vocabulary – Flashcards",desc:"Học từ vựng bằng thẻ lật, có phiên âm, nghĩa và nút nghe.",ready:u=>!!(vocabularyData[u]||[]).length,button:"Study Flashcards"},
-  {id:"grammar",icon:"📘",title:"Grammar Exercises",desc:"Chọn từng dạng bài ngữ pháp; không hiển thị phần lý thuyết.",ready:u=>!!(grammarExerciseSets[u]||[]).length,button:"Start Grammar Practice"},
-  {id:"pronunciation",icon:"🔊",title:"Pronunciation",desc:"Luyện âm, nghe mẫu và làm bài nhận diện âm.",ready:u=>!!pronunciationUnits[u],button:"Practise Pronunciation"},
-  {id:"communication",icon:"💬",title:"Communication",desc:"Hội thoại, chọn đáp lời và sắp xếp đoạn hội thoại.",ready:u=>u===1,button:"Practise Communication"},
-  {id:"listening",icon:"🎧",title:"Listening",desc:"Nghe audio của Unit, làm câu hỏi nghe và tự chấm điểm.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Start Listening"},
-  {id:"reading",icon:"📖",title:"Reading",desc:"Đọc biển báo, điền từ, đọc hiểu và trả lời câu hỏi.",ready:u=>u===1,button:"Start Reading"},
-  {id:"writing",icon:"✍️",title:"Writing",desc:"Sắp xếp từ, viết câu, đặt câu hỏi và viết lại câu.",ready:u=>u===1,button:"Start Writing"},
+  {id:"grammar",icon:"📘",title:"Grammar Exercises",desc:"Choose a grammar task and practise. No theory section is shown.",ready:u=>!!(grammarExerciseSets[u]||[]).length,button:"Start Grammar Practice"},
+  {id:"pronunciation",icon:"🔊",title:"Pronunciation",desc:"Practise sounds, listen to models and identify pronunciation.",ready:u=>!!pronunciationUnits[u],button:"Practise Pronunciation"},
+  {id:"communication",icon:"💬",title:"Communication",desc:"Practise conversations, choose suitable responses and order dialogues.",ready:u=>u===1,button:"Practise Communication"},
+  {id:"listening",icon:"🎧",title:"Listening",desc:"Listen to the Unit audio, answer the questions and check your score.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Start Listening"},
+  {id:"reading",icon:"📖",title:"Reading",desc:"Read signs and texts, complete passages and answer questions.",ready:u=>u===1,button:"Start Reading"},
+  {id:"writing",icon:"✍️",title:"Writing",desc:"Reorder words, write sentences, make questions and rewrite sentences.",ready:u=>u===1,button:"Start Writing"},
   {id:"practice",icon:"🧩",title:"Unit Test",desc:"Take a mixed test covering vocabulary, pronunciation and language use.",ready:u=>u===1||u===2,button:"Start Unit Test"},
-  {id:"test",icon:"🏆",title:"Unit Test",desc:"Bài kiểm tra tổng hợp theo cấu trúc của từng Unit.",ready:u=>false,button:"Coming Soon"}
+  {id:"test",icon:"🏆",title:"Unit Test",desc:"A complete test following the source format for each Unit.",ready:u=>false,button:"Coming Soon"}
 ];
 function renderLearningHub(){
   const content=document.getElementById("sectionContent");
@@ -744,8 +744,8 @@ function renderLearningHub(){
       const ready=c.ready(currentUnit);
       return `<article class="learning-card ${ready?"ready":"pending"}">
         <div class="lc-icon">${c.icon}</div><h4>${c.title}</h4><p>${c.desc}</p>
-        <div class="lc-meta">${ready?'<span class="status-ready">Có nội dung nguồn</span>':'<span class="status-pending">Đang chuẩn hóa dữ liệu</span>'}</div>
-        <button ${ready?'':'disabled'} onclick="openLearningCategory('${c.id}')">${ready?c.button+' →':'Chưa có dữ liệu'}</button>
+        <div class="lc-meta">${ready?'<span class="status-ready">Source content available</span>':'<span class="status-pending">Content being prepared</span>'}</div>
+        <button ${ready?'':'disabled'} onclick="openLearningCategory('${c.id}')">${ready?c.button+' →':'Not available yet'}</button>
       </article>`;
     }).join("")}</div>
     <p class="small-muted">Các mục chưa mở sẽ chỉ được kích hoạt sau khi nhập nội dung từ tài liệu nguồn và kiểm tra đáp án. Không dùng câu hỏi minh họa thay cho nội dung chính thức.</p>`;
@@ -930,7 +930,7 @@ function renderOfficialListening(el){
     <div class="subpage-head">
       <div><span class="tag">UNIT ${currentUnit} · LISTENING</span><h3>Listening practice – Unit ${currentUnit}</h3>
       <p>Choose a task, listen carefully, and answer the questions.</p></div>
-      <button class="subpage-back" onclick="goHome()">HOME</button>
+      <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button>
     </div>
     <div class="listening-instructions"><strong>How to use:</strong> 1. Click Play to listen. 2. Read the questions. 3. Choose your answers. 4. Click Check answers when you finish.</div>
     ${tracks.length?tracks.map((t,i)=>`
@@ -1042,21 +1042,21 @@ const unitTestQuestions={
 };
 function renderUnitTest(el){
  const questions=unitTestQuestions[currentUnit]||[];
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>Choose the best answer for each question. Your score and answer review will appear when you finish.</p></div><button class="subpage-back" onclick="goHome()">HOME</button></div>
+ el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>Choose the best answer for each question. Your score and answer review will appear when you finish.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
  <div class="notice">Test format: pronunciation, odd one out and multiple-choice vocabulary in context. Each test starts from Question 1.</div>
  <button class="action green" onclick="startQuiz(document.getElementById('unitTestQuiz'),unitTestQuestions[currentUnit],'Unit ${currentUnit} Test','Choose the best answer for each question.')">Start Test</button><div id="unitTestQuiz"></div>`;
 }
 
 function renderPracticeHub(el){
   const cats=[
-    ["📘","Grammar","Bốn bộ bài tập: chọn dạng đúng, chia động từ, V-ing và word form.",()=>openLearningCategory("grammar"),true],
-    ["📖","Reading","Đọc biển báo, cloze test, đọc hiểu và hoàn thành đoạn văn.",()=>openLearningCategory("reading"),true],
-    ["✍️","Writing","Đặt câu hỏi, viết câu, sắp xếp từ và viết lại câu.",()=>openLearningCategory("writing"),true],
-    ["💬","Communication","Chọn đáp lời và sắp xếp hội thoại.",()=>openLearningCategory("communication"),true],
-    ["🎧","Listening","Bài nghe theo audio và câu hỏi tương ứng.",()=>openLearningCategory("listening"),true],
-    ["🔤","Vocabulary","Luyện từ vựng theo flashcard và ngữ cảnh.",()=>openLearningCategory("vocabulary"),true]
+    ["📘","Grammar","Four exercise sets: correct forms, verb tenses, -ing forms and word forms.",()=>openLearningCategory("grammar"),true],
+    ["📖","Reading","Signs, cloze tests, reading comprehension and passage completion.",()=>openLearningCategory("reading"),true],
+    ["✍️","Writing","Make questions, write sentences, reorder words and rewrite sentences.",()=>openLearningCategory("writing"),true],
+    ["💬","Communication","Choose suitable responses and put conversations in order.",()=>openLearningCategory("communication"),true],
+    ["🎧","Listening","Listen to the audio and answer the related questions.",()=>openLearningCategory("listening"),true],
+    ["🔤","Vocabulary","Practise vocabulary with flashcards and context.",()=>openLearningCategory("vocabulary"),true]
   ];
-  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Choose a practice section – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="goHome()">HOME</button></div>
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Choose a practice section – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
   <div class="learning-hub">${cats.map(c=>`<article class="learning-card ready"><div class="lc-icon">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><button onclick="openLearningCategory('${c[1].toLowerCase()}')">Choose section →</button></article>`).join("")}</div>`;
 }
 
@@ -1205,11 +1205,11 @@ function renderVocabulary(el){
   flashIndex=0; flipped=false;
   const sets=vocabularyPracticeSets[currentUnit]||[];
   if(!unitCards.length){
-    el.innerHTML=`<div class="subpage-head"><div><h3>Vocabulary – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="goHome()">HOME</button></div><div class="notice">Vocabulary content for Unit ${currentUnit} will be added after checking the source materials.</div>`;
+    el.innerHTML=`<div class="subpage-head"><div><h3>Vocabulary – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><div class="notice">Vocabulary content for Unit ${currentUnit} will be added after checking the source materials.</div>`;
     return;
   }
   el.innerHTML=`
-    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Vocabulary – Unit ${currentUnit}</h3><p>Study the words with flashcards, then practise them in sentences.</p></div><button class="subpage-back" onclick="goHome()">HOME</button></div>
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Vocabulary – Unit ${currentUnit}</h3><p>Study the words with flashcards, then practise them in sentences.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     <section class="content-card">
     <h3>🃏 Vocabulary Flashcards – Unit ${currentUnit}</h3>
     <p>Look at the English word, listen to its pronunciation, remember the meaning, then flip the card.</p>
@@ -1380,10 +1380,10 @@ function renderGrammar(el){
   el.innerHTML=`
     <div class="subpage-head"><div><span class="tag">GRAMMAR PRACTICE</span><h3>📘 Grammar Exercises – Unit ${currentUnit}</h3>
     <p>Chỉ hiển thị bài tập. Choose a task, answer the questions, and check your answers.</p></div>
-    <button class="subpage-back" onclick="goHome()">HOME</button></div>
+    <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     ${sets.length?`<div class="exercise-list">${sets.map((x,i)=>`
       <article class="exercise-item"><div class="ex-icon">✍️</div><div class="ex-body"><span class="status-ready">Có bài tập</span><h4>${x.title}</h4><p>${x.desc}</p></div><button onclick="startGrammarSet(${i})">Start task →</button></article>`).join("")}</div>`
-      :`<div class="notice">Bài tập Grammar của Unit ${currentUnit} đang được chuẩn hóa từ SHS, SBT và tài liệu giáo viên. Chưa mở bài khi chưa kiểm tra đủ đáp án.</div>`}`;
+      :`<div class="notice">Bài tập Grammar của Unit ${currentUnit} đang được chuẩn hóa từ SHS, SBT và tài liệu giáo viên. Coming soon khi chưa kiểm tra đủ đáp án.</div>`}`;
 }
 function startGrammarSet(i){
   const set=(grammarExerciseSets[currentUnit]||[])[i]; if(!set)return;
@@ -1504,49 +1504,20 @@ function openReview(n){
   const r=reviews.find(x=>x.n===n);if(!r)return;
   document.getElementById("unitTag").textContent="REVIEW "+n;
   document.getElementById("unitTitle").textContent="Review "+n;
-  document.getElementById("unitTopic").textContent=`Ôn tập Units ${r.from}–${r.to}`;
+  document.getElementById("unitTopic").textContent=`Review Units ${r.from}–${r.to}`;
   document.getElementById("studyPanel").classList.add("show");
   document.getElementById("studyPanel").scrollIntoView({behavior:"smooth"});
   document.getElementById("lessonTabs").classList.add("hidden");
   const sets=reviewExerciseCatalog[n]||[];
   const content=document.getElementById("sectionContent");
-  content.innerHTML=`<div class="subpage-head"><div><span class="tag">REVIEW ${n}</span><h3>Ôn tập Units ${r.from}–${r.to}</h3><p>Chọn dạng bài muốn luyện. Mỗi dạng được thiết kế thành một bài riêng gồm nhiều câu nhỏ, có chấm điểm và xem đáp án.</p></div><button class="subpage-back" onclick="closePanel()">← Danh sách Unit</button></div>
-  ${sets.length?`<div class="learning-hub">${sets.map((x,i)=>`<article class="learning-card pending"><div class="lc-icon">${x[0]}</div><h4>${x[1]}</h4><p>${x[2]}</p><span class="status-pending">Đang chuẩn hóa câu hỏi và đáp án</span><button disabled>Chưa mở bài</button></article>`).join("")}</div>
+  content.innerHTML=`<div class="subpage-head"><div><span class="tag">REVIEW ${n}</span><h3>Review Units ${r.from}–${r.to}</h3><p>Choose a task to practise. Each task contains multiple questions, scoring and answer review.</p></div><button class="subpage-back" onclick="closePanel()">← Back to Units</button></div>
+  ${sets.length?`<div class="learning-hub">${sets.map((x,i)=>`<article class="learning-card pending"><div class="lc-icon">${x[0]}</div><h4>${x[1]}</h4><p>${x[2]}</p><span class="status-pending">Questions and answers are being prepared</span><button disabled>Coming soon</button></article>`).join("")}</div>
   <div class="notice">Danh mục Review 1 được lấy theo 14 dạng bài trong file “G7 - Review U1-2-3 (GV)”. Cần hoàn tất việc nhập câu hỏi và kiểm tra đáp án trước khi kích hoạt từng bài.</div>`
   :`<div class="notice">Review ${n} (${r.from}–${r.to}) chưa có danh mục câu hỏi đã xác minh. Cấu trúc sẽ giống Review 1 khi có tài liệu nguồn tương ứng.</div>`}`;
   document.querySelector(".back").onclick=closePanel;
 }
 
 renderProgram();
-</script>
-<script>
-(function(){
-  function ensureBackToUnit(){
-    const panel=document.getElementById("sectionContent");
-    if(!panel || typeof currentUnit==="undefined") return;
-    const tag=document.getElementById("unitTag");
-    if(!tag || !/^UNIT/i.test(tag.textContent.trim())) return;
-    if(panel.querySelector(":scope > .learning-hub")) return;
-    if(panel.querySelector(":scope > .global-unit-back")) return;
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="action global-unit-back";
-    button.textContent="HOME "+currentUnit;
-    button.style.cssText="display:block;margin:0 0 16px auto;clear:both";
-    button.addEventListener("click",function(){
-      if(typeof window.renderLearningHub==="function") window.renderLearningHub();
-    });
-    panel.insertBefore(button,panel.firstChild);
-  }
-  function init(){
-    const panel=document.getElementById("sectionContent");
-    if(!panel) return;
-    new MutationObserver(ensureBackToUnit).observe(panel,{childList:true});
-    ensureBackToUnit();
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
-  else init();
-})();
 </script>
 
 </body>
