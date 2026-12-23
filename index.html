@@ -466,7 +466,7 @@ footer{
         <h2 id="unitTitle">Unit</h2>
         <p id="unitTopic"></p>
       </div>
-      <button class="back" onclick="closePanel()">← Quay lại</button>
+      <button class="back" onclick="goHome()">HOME</button>
     </div>
 
     <div class="lesson-tabs" id="lessonTabs">
@@ -708,6 +708,13 @@ function openUnit(n){
   renderLearningHub();
 }
 
+function goHome(){
+  document.getElementById("studyPanel").classList.remove("show");
+  document.getElementById("lessonTabs").classList.remove("hidden");
+  quizState=null;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 function closePanel(){
   document.getElementById("studyPanel").classList.remove("show");
   document.getElementById("lessonTabs").classList.remove("hidden");
@@ -923,7 +930,7 @@ function renderOfficialListening(el){
     <div class="subpage-head">
       <div><span class="tag">UNIT ${currentUnit} · LISTENING</span><h3>Listening practice – Unit ${currentUnit}</h3>
       <p>Choose a task, listen carefully, and answer the questions.</p></div>
-      <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button>
+      <button class="subpage-back" onclick="goHome()">HOME</button>
     </div>
     <div class="listening-instructions"><strong>How to use:</strong> 1. Click Play to listen. 2. Read the questions. 3. Choose your answers. 4. Click Check answers when you finish.</div>
     ${tracks.length?tracks.map((t,i)=>`
@@ -982,12 +989,12 @@ function renderSourceCategory(el,id){
  const titles={communication:"Communication",listening:"Listening",reading:"Reading",writing:"Writing"};
  const sets=supplementaryExercises[id]||[];
  el.innerHTML=`<h3>${titles[id]} – Unit ${currentUnit}</h3>
- <p class="review-intro">Bài luyện bổ trợ được thiết kế theo chủ đề Unit 1 – Hobbies. Each task starts again from Question 1. Đây là bài tự luyện bổ sung, không thay thế bài gốc trong SGK/SBT.</p>
+ <p class="review-intro">Read the text carefully and complete each task. Each task starts from Question 1. These are extra practice activities.</p>
  <div class="review-set-grid">${sets.map((x,i)=>`<article class="review-set available">
  <div style="font-size:25px">${id==="communication"?"💬":id==="listening"?"🎧":id==="reading"?"📖":"✍️"}</div>
  <span class="review-status">Có bài luyện</span><h4>${x.title}</h4>
  <div class="set-meta">${x.kind==="writing"?x.items.length+" câu":x.questions.length+" câu hỏi"}</div>
- <p>${id==="listening"?"Nghe đoạn văn bằng giọng đọc tiếng Anh của trình duyệt, sau đó trả lời câu hỏi.":id==="reading"?"Đọc văn bản và trả lời câu hỏi.":id==="writing"?"Tự viết câu trả lời rồi mở đáp án gợi ý để đối chiếu.":"Chọn đáp lời phù hợp với tình huống giao tiếp."}</p>
+ <p>${id==="listening"?"Listen to the recording and answer the questions.":id==="reading"?"Read the passage and answer the questions.":id==="writing"?"Write your answers, then compare them with the suggested answers.":"Choose the best response for each situation."}</p>
  <button onclick="openSupplementaryExercise('${id}',${i})">Start task</button></article>`).join("")}</div>`;
 }
 function openSupplementaryExercise(category,index){
@@ -995,7 +1002,7 @@ function openSupplementaryExercise(category,index){
  if(set.kind==="writing"){renderWritingSet(el,set);return;}
  if(set.kind==="listening"){
   el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'listening')">← Back to Listening</button>
-  <h3>${set.title}</h3><p>Nghe ít nhất hai lần trước khi trả lời.</p>
+  <h3>${set.title}</h3><p>Listen at least twice before answering the questions.</p>
   <button class="action green" onclick="speakPronunciation(${JSON.stringify(set.script).replace(/</g,"\\u003c")},'en-GB',0.88)">🔊 Phát bài nghe</button>
   <button class="action" onclick="document.getElementById('listenScript').hidden=false">Hiện lời thoại (sau khi làm)</button>
   <div id="listenScript" class="notice" hidden>${set.script}</div><div id="suppQuiz"></div>`;
@@ -1035,7 +1042,7 @@ const unitTestQuestions={
 };
 function renderUnitTest(el){
  const questions=unitTestQuestions[currentUnit]||[];
- el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>Choose the best answer for each question. Your score and answer review will appear when you finish.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+ el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>Choose the best answer for each question. Your score and answer review will appear when you finish.</p></div><button class="subpage-back" onclick="goHome()">HOME</button></div>
  <div class="notice">Test format: pronunciation, odd one out and multiple-choice vocabulary in context. Each test starts from Question 1.</div>
  <button class="action green" onclick="startQuiz(document.getElementById('unitTestQuiz'),unitTestQuestions[currentUnit],'Unit ${currentUnit} Test','Choose the best answer for each question.')">Start Test</button><div id="unitTestQuiz"></div>`;
 }
@@ -1049,7 +1056,7 @@ function renderPracticeHub(el){
     ["🎧","Listening","Bài nghe theo audio và câu hỏi tương ứng.",()=>openLearningCategory("listening"),true],
     ["🔤","Vocabulary","Luyện từ vựng theo flashcard và ngữ cảnh.",()=>openLearningCategory("vocabulary"),true]
   ];
-  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Choose a practice section – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Choose a practice section – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="goHome()">HOME</button></div>
   <div class="learning-hub">${cats.map(c=>`<article class="learning-card ready"><div class="lc-icon">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><button onclick="openLearningCategory('${c[1].toLowerCase()}')">Choose section →</button></article>`).join("")}</div>`;
 }
 
@@ -1198,11 +1205,11 @@ function renderVocabulary(el){
   flashIndex=0; flipped=false;
   const sets=vocabularyPracticeSets[currentUnit]||[];
   if(!unitCards.length){
-    el.innerHTML=`<div class="subpage-head"><div><h3>Vocabulary – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><div class="notice">Vocabulary content for Unit ${currentUnit} will be added after checking the source materials.</div>`;
+    el.innerHTML=`<div class="subpage-head"><div><h3>Vocabulary – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="goHome()">HOME</button></div><div class="notice">Vocabulary content for Unit ${currentUnit} will be added after checking the source materials.</div>`;
     return;
   }
   el.innerHTML=`
-    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Vocabulary – Unit ${currentUnit}</h3><p>Study the words with flashcards, then practise them in sentences.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Vocabulary – Unit ${currentUnit}</h3><p>Study the words with flashcards, then practise them in sentences.</p></div><button class="subpage-back" onclick="goHome()">HOME</button></div>
     <section class="content-card">
     <h3>🃏 Vocabulary Flashcards – Unit ${currentUnit}</h3>
     <p>Look at the English word, listen to its pronunciation, remember the meaning, then flip the card.</p>
@@ -1373,7 +1380,7 @@ function renderGrammar(el){
   el.innerHTML=`
     <div class="subpage-head"><div><span class="tag">GRAMMAR PRACTICE</span><h3>📘 Grammar Exercises – Unit ${currentUnit}</h3>
     <p>Chỉ hiển thị bài tập. Choose a task, answer the questions, and check your answers.</p></div>
-    <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+    <button class="subpage-back" onclick="goHome()">HOME</button></div>
     ${sets.length?`<div class="exercise-list">${sets.map((x,i)=>`
       <article class="exercise-item"><div class="ex-icon">✍️</div><div class="ex-body"><span class="status-ready">Có bài tập</span><h4>${x.title}</h4><p>${x.desc}</p></div><button onclick="startGrammarSet(${i})">Start task →</button></article>`).join("")}</div>`
       :`<div class="notice">Bài tập Grammar của Unit ${currentUnit} đang được chuẩn hóa từ SHS, SBT và tài liệu giáo viên. Chưa mở bài khi chưa kiểm tra đủ đáp án.</div>`}`;
@@ -1524,7 +1531,7 @@ renderProgram();
     const button=document.createElement("button");
     button.type="button";
     button.className="action global-unit-back";
-    button.textContent="← Back to Unit "+currentUnit;
+    button.textContent="HOME "+currentUnit;
     button.style.cssText="display:block;margin:0 0 16px auto;clear:both";
     button.addEventListener("click",function(){
       if(typeof window.renderLearningHub==="function") window.renderLearningHub();
