@@ -323,20 +323,33 @@ footer{
 .pron-word .action{margin-top:8px}
 
 
-.review-intro{margin:8px 0 18px;color:#64748b;line-height:1.6}
-.review-set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:18px 0}
-.review-set{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;display:flex;flex-direction:column;gap:9px}
-.review-set h4{margin:0;font-size:15px;color:var(--navy)}
-.review-set p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;flex:1}
-.review-set .set-meta{font-size:12px;color:#526780}
-.review-set button{border:0;border-radius:9px;padding:10px 12px;background:#edf3ff;color:var(--blue);font-weight:700}
-.review-set button:disabled{background:#f1f3f6;color:#8993a2;cursor:not-allowed}
-.review-set.available{border-color:#bcd2fb}
-.review-set.pending{background:#fafbfd}
-.review-back{margin-bottom:14px}
-.review-status{font-size:12px;font-weight:700;color:#176b47;background:#e8f6ee;padding:5px 9px;border-radius:20px;width:max-content}
-.review-status.pending{color:#8a651e;background:#fff5df}
-@media(max-width:650px){.review-set-grid{grid-template-columns:1fr}}
+.lesson-tabs{display:none!important}
+.learning-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.learning-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;display:flex;flex-direction:column;gap:9px;min-height:180px;box-shadow:0 2px 8px rgba(30,55,90,.035)}
+.learning-card .lc-icon{font-size:27px}
+.learning-card h4{margin:0;color:var(--navy);font-size:16px}
+.learning-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;flex:1}
+.learning-card .lc-meta{font-size:12px;color:#526780}
+.learning-card button{border:0;border-radius:9px;background:#edf3ff;color:var(--blue);font-weight:700;padding:10px 12px;text-align:center}
+.learning-card button:disabled{background:#f1f3f6;color:#929baa;cursor:not-allowed}
+.learning-card.ready{border-color:#c9d9f8}
+.learning-card.pending{background:#fafbfd}
+.subpage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.subpage-head h3{margin:5px 0}
+.subpage-head p{margin:0;color:var(--muted)}
+.subpage-back{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 13px;color:var(--blue);font-weight:700}
+.exercise-list{display:grid;gap:12px;margin:16px 0}
+.exercise-item{border:1px solid var(--line);background:#fff;border-radius:13px;padding:15px;display:flex;gap:13px;align-items:center}
+.exercise-item .ex-icon{font-size:24px}
+.exercise-item .ex-body{flex:1}
+.exercise-item h4{margin:0 0 5px}
+.exercise-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.exercise-item button{border:0;border-radius:9px;background:#edf3ff;color:var(--blue);padding:9px 12px;font-weight:700}
+.exercise-item button:disabled{background:#f1f3f6;color:#929baa}
+.status-ready{font-size:11px;color:#14734c;background:#e7f6ee;padding:4px 8px;border-radius:20px;display:inline-block}
+.status-pending{font-size:11px;color:#87621d;background:#fff4db;padding:4px 8px;border-radius:20px;display:inline-block}
+.answer-input{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:12px}
+@media(max-width:640px){.exercise-item{align-items:flex-start;flex-wrap:wrap}.exercise-item button{width:100%}}
 
 </style>
 </head>
@@ -552,15 +565,16 @@ function setTerm(term,button){
   renderProgram();
 }
 
+
 function openUnit(n){
   currentUnit=n;
   document.getElementById("unitTag").textContent="UNIT "+n;
   document.getElementById("unitTitle").textContent="Unit "+n;
-  document.getElementById("unitTopic").textContent=
-    units.find(u=>u.n===n).topic;
+  document.getElementById("unitTopic").textContent=units.find(u=>u.n===n).topic;
   document.getElementById("studyPanel").classList.add("show");
   document.getElementById("studyPanel").scrollIntoView({behavior:"smooth"});
-  showSection("vocabulary",document.querySelector(".lesson-tab"));
+  document.getElementById("lessonTabs").classList.add("hidden");
+  renderLearningHub();
 }
 
 function closePanel(){
@@ -571,21 +585,71 @@ function closePanel(){
   document.getElementById("program").scrollIntoView({behavior:"smooth"});
 }
 
-function showSection(section,button){
-  currentSection=section;
-  document.querySelectorAll(".lesson-tab").forEach(b=>b.classList.remove("active"));
-  if(button)button.classList.add("active");
 
+const learningCategories=[
+  {id:"vocabulary",icon:"🃏",title:"Vocabulary – Flashcards",desc:"Học từ vựng bằng thẻ lật, có phiên âm, nghĩa và nút nghe.",ready:u=>!!(vocabularyData[u]||[]).length,button:"Học từ"},
+  {id:"grammar",icon:"📘",title:"Grammar Exercises",desc:"Chọn từng dạng bài ngữ pháp; không hiển thị phần lý thuyết.",ready:u=>!!(grammarExerciseSets[u]||[]).length,button:"Làm bài"},
+  {id:"pronunciation",icon:"🔊",title:"Pronunciation",desc:"Luyện âm, nghe mẫu và làm bài nhận diện âm.",ready:u=>!!pronunciationUnits[u],button:"Luyện phát âm"},
+  {id:"communication",icon:"💬",title:"Communication",desc:"Hội thoại, chọn đáp lời và sắp xếp đoạn hội thoại.",ready:u=>u===1,button:"Luyện giao tiếp"},
+  {id:"listening",icon:"🎧",title:"Listening",desc:"Nghe audio của Unit, làm câu hỏi nghe và tự chấm điểm.",ready:u=>u===1,button:"Luyện nghe"},
+  {id:"reading",icon:"📖",title:"Reading",desc:"Đọc biển báo, điền từ, đọc hiểu và trả lời câu hỏi.",ready:u=>u===1,button:"Luyện đọc"},
+  {id:"writing",icon:"✍️",title:"Writing",desc:"Sắp xếp từ, viết câu, đặt câu hỏi và viết lại câu.",ready:u=>u===1,button:"Luyện viết"},
+  {id:"practice",icon:"🧩",title:"Mixed Practice",desc:"Chọn bài luyện theo kỹ năng và dạng bài, không chỉ một bài 10 câu.",ready:u=>u===1,button:"Chọn bài luyện"},
+  {id:"test",icon:"🏆",title:"Unit Test",desc:"Bài kiểm tra tổng hợp theo cấu trúc của từng Unit.",ready:u=>false,button:"Chưa mở"}
+];
+function renderLearningHub(){
   const content=document.getElementById("sectionContent");
-  if(section==="vocabulary")renderVocabulary(content);
-  else if(section==="grammar")renderGrammar(content);
-  else if(section==="practice")renderPractice(content);
-  else if(section==="pronunciation")renderPronunciation(content);
-  else if(section==="communication")renderPlaceholder(content,"Communication","Mẫu câu giao tiếp sẽ được bổ sung theo nội dung SGK và tài liệu nguồn.");
-  else if(section==="skills")renderPlaceholder(content,"Skills","Listening · Speaking · Reading · Writing. Nội dung chính thức sẽ được nhập theo từng Unit.");
-  else if(section==="listening")renderPlaceholder(content,"Listening","Bài nghe và bài tập nghe sẽ được đưa vào sau khi đối chiếu file nghe của từng Unit.");
-  else if(section==="test")renderPlaceholder(content,"Unit Test","Ngân hàng câu hỏi và đáp án sẽ được bổ sung sau khi hoàn tất dữ liệu từng Unit.");
+  document.getElementById("lessonTabs").classList.add("hidden");
+  content.innerHTML=`
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Chọn nội dung tự học</h3><p>Học sinh tự chọn kỹ năng cần luyện. Mỗi mục được chia thành các bài nhỏ, có hướng dẫn làm và kiểm tra kết quả.</p></div></div>
+    <div class="learning-hub">${learningCategories.map(c=>{
+      const ready=c.ready(currentUnit);
+      return `<article class="learning-card ${ready?"ready":"pending"}">
+        <div class="lc-icon">${c.icon}</div><h4>${c.title}</h4><p>${c.desc}</p>
+        <div class="lc-meta">${ready?'<span class="status-ready">Có nội dung nguồn</span>':'<span class="status-pending">Đang chuẩn hóa dữ liệu</span>'}</div>
+        <button ${ready?'':'disabled'} onclick="openLearningCategory('${c.id}')">${ready?c.button+' →':'Chưa có dữ liệu'}</button>
+      </article>`;
+    }).join("")}</div>
+    <p class="small-muted">Các mục chưa mở sẽ chỉ được kích hoạt sau khi nhập nội dung từ tài liệu nguồn và kiểm tra đáp án. Không dùng câu hỏi minh họa thay cho nội dung chính thức.</p>`;
 }
+function openLearningCategory(id){
+  currentSection=id;
+  const content=document.getElementById("sectionContent");
+  if(id==="vocabulary")renderVocabulary(content);
+  else if(id==="grammar")renderGrammar(content);
+  else if(id==="pronunciation")renderPronunciation(content);
+  else if(id==="communication")renderSourceCategory(content,"communication");
+  else if(id==="listening")renderSourceCategory(content,"listening");
+  else if(id==="reading")renderSourceCategory(content,"reading");
+  else if(id==="writing")renderSourceCategory(content,"writing");
+  else if(id==="practice")renderPracticeHub(content);
+  else if(id==="test")renderPlaceholder(content,"Unit Test","Bài kiểm tra sẽ được mở khi ngân hàng câu hỏi và đáp án chính thức được đối chiếu.");
+}
+function renderSourceCategory(el,id){
+  const map={
+    communication:{title:"Communication – Unit 1",intro:"Tài liệu Unit 1 có Exercise 14 (chọn đáp lời phù hợp) và Exercise 15 (sắp xếp hội thoại).",tasks:["Exercise 14 – Choose the best response (5 exchanges)","Exercise 15 – Arrange the conversation (3 dialogues)"],note:"Nội dung câu hỏi đã có trong tài liệu giáo viên; cần đối chiếu đáp án cuối trước khi bật chấm điểm."},
+    listening:{title:"Listening – Unit 1",intro:"Tài liệu Unit 1 có Exercise 27, 28 và 29; cần ghép đúng file audio tương ứng.",tasks:["Exercise 27 – Listen and choose (5 questions)","Exercise 28 – Listen twice and choose (4 questions)","Exercise 29 – Listen and decide True / False"],note:"Câu hỏi nghe đã được ghi nhận. Cần đưa các file Ex27 - U1.mp3, Ex28 - U1.mp3 và Ex29 - U1.mp3 vào repository để website phát được audio và hỗ trợ offline."},
+    reading:{title:"Reading – Unit 1",intro:"Tài liệu Unit 1 có bài đọc biển báo, thông báo, cloze test và đọc hiểu.",tasks:["Exercise 16 – Signs and notices","Exercise 17 – Advertisement / notice cloze","Exercise 18 – Reading cloze","Exercise 19 – Reading comprehension","Exercise 20 – Complete the text"],note:"Các dạng bài đã được phân loại theo tài liệu giáo viên; cần nhập nguyên văn đoạn đọc, câu hỏi và đáp án để bật chức năng làm bài."},
+    writing:{title:"Writing – Unit 1",intro:"Tài liệu Unit 1 có nhiều dạng viết câu và tổ chức đoạn văn.",tasks:["Exercise 21 – Make questions (5 câu)","Exercise 22 – Write complete sentences (10 câu)","Exercise 23 – Rearrange words (15 câu)","Exercise 24 – Rewrite sentences (19 câu)","Exercise 25–26 – Arrange sentences / paragraph"],note:"Bài viết tự luận cần có đáp án gợi ý hoặc tiêu chí chấm; các bài sắp xếp câu có thể chấm tự động sau khi xác nhận đáp án."}
+  };
+  const d=map[id];
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${d.title}</h3><p>${d.intro}</p></div><button class="subpage-back" onclick="renderLearningHub()">← Các nội dung học</button></div>
+  <div class="exercise-list">${d.tasks.map((t,i)=>`<article class="exercise-item"><div class="ex-icon">${id==="listening"?"🎧":id==="reading"?"📖":id==="writing"?"✍️":"💬"}</div><div class="ex-body"><span class="status-pending">Đang nhập dữ liệu và đáp án</span><h4>${t}</h4><p>Đã xác định từ tài liệu nguồn Unit 1.</p></div><button disabled>Chưa mở bài</button></article>`).join("")}</div><div class="notice">${d.note}</div>`;
+}
+function renderPracticeHub(el){
+  const cats=[
+    ["📘","Grammar","Bốn bộ bài tập: chọn dạng đúng, chia động từ, V-ing và word form.",()=>openLearningCategory("grammar"),true],
+    ["📖","Reading","Đọc biển báo, cloze test, đọc hiểu và hoàn thành đoạn văn.",()=>openLearningCategory("reading"),true],
+    ["✍️","Writing","Đặt câu hỏi, viết câu, sắp xếp từ và viết lại câu.",()=>openLearningCategory("writing"),true],
+    ["💬","Communication","Chọn đáp lời và sắp xếp hội thoại.",()=>openLearningCategory("communication"),true],
+    ["🎧","Listening","Bài nghe theo audio và câu hỏi tương ứng.",()=>openLearningCategory("listening"),true],
+    ["🔤","Vocabulary","Luyện từ vựng theo flashcard và ngữ cảnh.",()=>openLearningCategory("vocabulary"),true]
+  ];
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Chọn dạng bài luyện tập – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Các nội dung học</button></div>
+  <div class="learning-hub">${cats.map(c=>`<article class="learning-card ready"><div class="lc-icon">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><button onclick="openLearningCategory('${c[1].toLowerCase()}')">Chọn nhóm bài →</button></article>`).join("")}</div>`;
+}
+
+function showSection(section,button){openLearningCategory(section);}
 
 
 const pronunciationUnits={
@@ -778,42 +842,138 @@ function previousCard(e){e.stopPropagation();flashIndex=(flashIndex-1+unitCards.
 function markKnown(e){e.stopPropagation();knownWords.add(currentUnit+"-"+flashIndex);nextCard(e);}
 function markUnknown(e){e.stopPropagation();knownWords.delete(currentUnit+"-"+flashIndex);nextCard(e);}
 
+
+const grammarExerciseSets={
+  1:[
+    {title:"Bài 1. Chọn dạng đúng",type:"mc",desc:"20 câu – hiện tại đơn và động từ chỉ sở thích (Unit 1 – G7, Exercise 8).",questions:[
+      ["She (am / is) an intelligent girl.",["am","is"],1],
+      ["They (live / lives) in a small village in the countryside.",["live","lives"],0],
+      ["Mai (doesn't like / don't like) watching comedies.",["doesn't like","don't like"],0],
+      ["The students (aren’t / isn’t) in the classroom now.",["aren’t","isn’t"],0],
+      ["The match (end / ends) at 3:15 p.m.",["end","ends"],1],
+      ["I (is / am) very busy right now.",["is","am"],1],
+      ["You (don't often do / don't often does) the housework.",["don't often do","don't often does"],0],
+      ["Jane never (go / goes) out at midnight.",["go","goes"],1],
+      ["Which class (you are / are you) in this year?",["you are","are you"],1],
+      ["(Are they / They are) on the way to school?",["Are they","They are"],0],
+      ["Tom (likes / hates) doing homework. He is lazy.",["likes","hates"],1],
+      ["She (fancies / doesn't fancy) the idea of staying out too late. It's too dangerous.",["fancies","doesn't fancy"],1],
+      ["Most girls (detest / like) cockroaches.",["detest","like"],0],
+      ["Tom (likes / doesn't like) making models. He never does it.",["likes","doesn't like"],1],
+      ["We (enjoy / hate) spending time with Jane. She is very interesting.",["enjoy","hate"],0],
+      ["Many people (dislike / enjoy) doing morning exercises. It is good for health.",["dislike","enjoy"],1],
+      ["Mary always (adores / dislikes) her brother. She often plays with him.",["adores","dislikes"],0],
+      ["I (hate / like) drinking coffee. It is too bitter.",["hate","like"],0],
+      ["I don't (fancy / hate) collecting stamps. I think it's boring.",["fancy","hate"],0],
+      ["They really (enjoy / dislike) talking with others. They are best friends.",["enjoy","dislike"],0]
+    ]},
+    {title:"Bài 2. Chia động từ ở thì hiện tại đơn",type:"text",desc:"20 câu – hoàn thành động từ trong ngoặc (Exercise 9).",questions:[
+      ["Peter ______ very hard. He never gets high scores. (not study)","doesn't study"],
+      ["I like oranges and she ______ apples. (like)","likes"],
+      ["My mom and my sister ______ lunch every day. (cook)","cook"],
+      ["They ______ breakfast together every morning. (have)","have"],
+      ["They ______ out once a week. (eat)","eat"],
+      ["My father always ______ delicious meals. (make)","makes"],
+      ["Tom ______ vegetables. (not eat)","doesn't eat"],
+      ["Rosie ______ shopping every week. (go)","goes"],
+      ["______ Miley and David ______ to work by bus every day? (go)","Do; go"],
+      ["______ you ______ with your parents? (agree)","Do; agree"],
+      ["It ______ a fact that smartphones ______ us a lot in our life. (be / help)","is; help"],
+      ["I often ______ to some of my favorite destinations every summer. (travel)","travel"],
+      ["Our Math lesson usually ______ at 4.00 p.m. (finish)","finishes"],
+      ["Susan ______ meat because she ______ a vegetarian. (not eat / be)","doesn't eat; is"],
+      ["People in Ho Chi Minh City ______ very friendly and they ______ a lot. (be / smile)","are; smile"],
+      ["The flight ______ at 6 a.m. every Thursday. (start)","starts"],
+      ["Where ______ that guy ______ from? (come)","does; come"],
+      ["Where ______ your mother ______? (work)","does; work"],
+      ["James ______ usually ______ the trees. (not water)","doesn't; water"],
+      ["Who ______ the washing in your house? (do)","does"]
+    ]},
+    {title:"Bài 3. Dùng dạng V-ing",type:"text",desc:"10 câu – hoàn thành câu với dạng -ing của động từ (Exercise 10).",questions:[
+      ["My brother likes ______ coins very much. (collect)","collecting"],
+      ["They enjoy ______ their bike to school. (have)","having"],
+      ["Her children dislike ______ every morning. (jog)","jogging"],
+      ["He likes ______ magazines. (read)","reading"],
+      ["They adore ______ dollhouses. (build)","building"],
+      ["He doesn't like ______ on the phone. (talk)","talking"],
+      ["They don’t like ______. (cook)","cooking"],
+      ["She likes ______ films. (watch)","watching"],
+      ["I like ______ up early in summer. (get)","getting"],
+      ["Do Hoa and her classmates enjoy ______ English? (learn)","learning"]
+    ]},
+    {title:"Bài 4. Word Form",type:"text",desc:"8 câu – viết dạng đúng của từ trong ngoặc (Exercise 13).",questions:[
+      ["Science books are very ______ for our study of the world. (use)","useful"],
+      ["Ba is a famous stamp ______. (collect)","collector"],
+      ["The most popular after-school ______ in Viet Nam are football and badminton. (act)","activities"],
+      ["The city library has over 60 ______. (employ)","employees"],
+      ["The team has many talented ______. (play)","players"],
+      ["We sat on the beach ______ a spectacular sunset. (watch)","watching"],
+      ["English is an ______ and important subject. (interest)","interesting"],
+      ["They learn to play a ______ instrument. (music)","musical"]
+    ]}
+  ]
+};
+
 function renderGrammar(el){
-  if(currentUnit!==1){
-    el.innerHTML=`<h3>📘 Grammar – Unit ${currentUnit}</h3><div class="notice">Nội dung ngữ pháp của Unit ${currentUnit} sẽ được nhập từ tài liệu nguồn.</div>`;
+  const sets=grammarExerciseSets[currentUnit]||[];
+  el.innerHTML=`
+    <div class="subpage-head"><div><span class="tag">GRAMMAR PRACTICE</span><h3>📘 Bài tập ngữ pháp – Unit ${currentUnit}</h3>
+    <p>Chỉ hiển thị bài tập. Học sinh chọn từng dạng, làm bài, kiểm tra đáp án và xem giải thích.</p></div>
+    <button class="subpage-back" onclick="renderLearningHub()">← Các nội dung học</button></div>
+    ${sets.length?`<div class="exercise-list">${sets.map((x,i)=>`
+      <article class="exercise-item"><div class="ex-icon">✍️</div><div class="ex-body"><span class="status-ready">Có bài tập</span><h4>${x.title}</h4><p>${x.desc}</p></div><button onclick="startGrammarSet(${i})">Làm bài →</button></article>`).join("")}</div>`
+      :`<div class="notice">Bài tập Grammar của Unit ${currentUnit} đang được chuẩn hóa từ SHS, SBT và tài liệu giáo viên. Chưa mở bài khi chưa kiểm tra đủ đáp án.</div>`}`;
+}
+function startGrammarSet(i){
+  const set=(grammarExerciseSets[currentUnit]||[])[i]; if(!set)return;
+  grammarQuiz={set,index:0,answers:{},checked:{},finished:false};
+  renderGrammarQuestion();
+}
+let grammarQuiz=null;
+function renderGrammarQuestion(){
+  const el=document.getElementById("sectionContent"),s=grammarQuiz,q=s.set.questions[s.index];
+  const isMC=s.set.type==="mc",answer=s.answers[s.index],checked=s.checked[s.index];
+  el.innerHTML=`
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · GRAMMAR</span><h3>${s.set.title}</h3><p>${s.set.desc}</p></div>
+    <button class="subpage-back" onclick="renderGrammar(document.getElementById('sectionContent'))">← Danh sách bài</button></div>
+    <div class="quiz-top"><strong>Câu ${s.index+1}/${s.set.questions.length}</strong><span>${Object.keys(s.answers).length} câu đã làm</span></div>
+    <div class="progress"><div style="width:${Object.keys(s.answers).length/s.set.questions.length*100}%"></div></div>
+    <div class="quiz-question"><strong>${s.index+1}. ${q[0]}</strong>
+    ${isMC?q[1].map((o,j)=>`<label class="quiz-option"><input type="radio" name="gans" value="${j}" ${answer===j?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join(""):`<input class="answer-input" id="grammarTextAnswer" value="${answer||""}" placeholder="Nhập câu trả lời..." ${checked?"disabled":""}>`}
+    ${checked?`<div class="feedback">${grammarAnswerCorrect(s,s.index)?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Đáp án:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`:""}</div>
+    <div class="quiz-actions">
+      <button class="action" onclick="grammarMove(-1)" ${s.index===0?"disabled":""}>← Câu trước</button>
+      ${!checked?`<button class="action green" onclick="checkGrammarAnswer()">Kiểm tra câu</button>`:`<button class="action green" onclick="grammarMove(1)">${s.index===s.set.questions.length-1?"Xem kết quả":"Câu tiếp →"}</button>`}
+      <button class="action" onclick="grammarMove(1)" ${s.index===s.set.questions.length-1?"disabled":""}>Bỏ qua →</button>
+    </div>`;
+  if(isMC)el.querySelectorAll('input[name="gans"]').forEach(x=>x.addEventListener("change",e=>s.answers[s.index]=Number(e.target.value)));
+}
+function normalizeGrammarAnswer(x){return String(x||"").toLowerCase().trim().replace(/[.,!?]/g,"").replace(/\s+/g," ");}
+function grammarAnswerCorrect(s,i){
+  const q=s.set.questions[i];
+  if(s.set.type==="mc")return s.answers[i]===q[2];
+  return normalizeGrammarAnswer(s.answers[i])===normalizeGrammarAnswer(q[1]);
+}
+function checkGrammarAnswer(){
+  const s=grammarQuiz,q=s.set.questions[s.index];
+  if(s.set.type==="text"){
+    const input=document.getElementById("grammarTextAnswer");
+    s.answers[s.index]=input.value;
+    if(!input.value.trim()){alert("Hãy nhập câu trả lời trước khi kiểm tra.");return;}
+  }else if(s.answers[s.index]===undefined){alert("Hãy chọn một đáp án.");return;}
+  s.checked[s.index]=true;renderGrammarQuestion();
+}
+function grammarMove(dir){
+  const s=grammarQuiz;
+  if(s.index===s.set.questions.length-1&&dir>0){
+    const score=s.set.questions.reduce((a,q,i)=>a+(grammarAnswerCorrect(s,i)?1:0),0);
+    document.getElementById("sectionContent").innerHTML=`<div class="quiz-result"><h3>Hoàn thành ${s.set.title}</h3><p>Kết quả: <strong>${score}/${s.set.questions.length}</strong> câu đúng (${Math.round(score/s.set.questions.length*100)}%).</p><button class="action green" onclick="startGrammarSet(${grammarExerciseSets[currentUnit].indexOf(s.set)})">Làm lại</button> <button class="action" onclick="renderGrammar(document.getElementById('sectionContent'))">Chọn bài khác</button></div>`;
     return;
   }
-  el.innerHTML=`
-    <h3>📘 Grammar – Unit 1: Hobbies</h3>
-    <h4>1. The Present Simple – Thì hiện tại đơn</h4>
-    <p><strong>Cách dùng:</strong> Diễn tả thói quen, hoạt động thường xuyên; sự thật hiển nhiên; quy luật và lịch trình cố định.</p>
-    <div class="vocab-table-wrap"><table class="vocab-table">
-      <thead><tr><th>Loại câu</th><th>Với động từ “to be”</th><th>Với động từ thường</th></tr></thead>
-      <tbody>
-        <tr><td>Khẳng định</td><td>S + am/is/are + ...</td><td>S + V(s/es) + ...</td></tr>
-        <tr><td>Phủ định</td><td>S + am/is/are + not + ...</td><td>S + do/does + not + V nguyên mẫu + ...</td></tr>
-        <tr><td>Nghi vấn</td><td>Am/Is/Are + S + ...?</td><td>Do/Does + S + V nguyên mẫu + ...?</td></tr>
-      </tbody></table></div>
-    <p><strong>Dấu hiệu:</strong> always, usually, often, sometimes, rarely, seldom, never; every day/week; once, twice, three times...</p>
-    <p><strong>Quy tắc thêm -s/-es:</strong> Thông thường thêm -s; thêm -es với động từ tận cùng ch, sh, x, s, z, o; phụ âm + y đổi y thành -ies; nguyên âm + y thêm -s.</p>
-    <h4>2. Verbs of liking / disliking – Động từ chỉ sự yêu thích, không thích</h4>
-    <p><strong>Adore, enjoy, fancy, dislike, detest</strong> + V-ing.</p>
-    <p><strong>Like, love, hate, prefer</strong> + V-ing hoặc to-V.</p>
-    <p><strong>Examples:</strong> Thomas adores snowboarding. / We love going to the cinema. / He hates getting up early.</p>
-    <h4>3. Word Form – Một số họ từ trong Unit 1</h4>
-    <div class="vocab-table-wrap"><table class="vocab-table"><thead><tr><th>Từ gốc</th><th>Các dạng từ</th></tr></thead>
-    <tbody>${wordForms.map(x=>`<tr><td><strong>${x[0]}</strong></td><td>${x[1]}</td></tr>`).join("")}</tbody></table></div>
-    <p class="small-muted">Nguồn: Unit 1 – G7 (GV), phần Word Form và Grammar.</p>`;
+  s.index=Math.max(0,Math.min(s.set.questions.length-1,s.index+dir));renderGrammarQuestion();
 }
 
-function renderPractice(el){
-  const qs=practiceQuestions[currentUnit]||[];
-  if(!qs.length){
-    el.innerHTML=`<h3>✍️ Practice – Unit ${currentUnit}</h3><div class="notice">Bài tập của Unit ${currentUnit} sẽ được nhập từ MLH, SBT và SHS sau khi đối chiếu đáp án.</div>`;
-    return;
-  }
-  startQuiz(el,qs,`Practice – Unit ${currentUnit}`,"Bài luyện tập chọn lọc từ tài liệu Unit 1 – G7 (GV), Exercise 6.");
-}
+function renderPractice(el){renderPracticeHub(el);}
 
 function startQuiz(el,questions,title,description){
   quizState={questions,index:0,answers:{},submitted:false,title,description};
@@ -858,92 +1018,40 @@ function restartQuiz(){
 
 
 
-const reviewExerciseCatalog = {
-  1: [
-    {title:"Pronunciation",icon:"🔊",count:"18 câu",detail:"Chọn từ có phần gạch chân phát âm khác.",source:"Review U1–3 (GV), Exercise 1",ready:false},
-    {title:"Word Stress",icon:"🎯",count:"10 câu",detail:"Chọn từ có trọng âm chính khác.",source:"Review U1–3 (GV), Exercise 2",ready:false},
-    {title:"Vocabulary & Grammar",icon:"📘",count:"85 câu",detail:"Trắc nghiệm từ vựng, ngữ pháp và cấu trúc câu.",source:"Review U1–3 (GV), Exercise 3",ready:false},
-    {title:"Verb Forms",icon:"✍️",count:"20 câu",detail:"Chia động từ theo thì và cấu trúc phù hợp.",source:"Review U1–3 (GV), Exercise 4",ready:false},
-    {title:"Word Forms",icon:"🧩",count:"8 câu",detail:"Viết dạng đúng của từ trong ngoặc.",source:"Review U1–3 (GV), Exercise 5",ready:false},
-    {title:"Prepositions",icon:"🔗",count:"6 câu",detail:"Điền giới từ thích hợp vào câu.",source:"Review U1–3 (GV), Exercise 6",ready:false},
-    {title:"Vocabulary in Context",icon:"💡",count:"3 câu",detail:"Tìm từ gần nghĩa với từ được gạch chân.",source:"Review U1–3 (GV), Exercise 7",ready:false},
-    {title:"Reading – Cloze",icon:"📖",count:"3 bài đọc",detail:"Đọc đoạn văn và chọn từ/cụm từ điền vào chỗ trống.",source:"Review U1–3 (GV), Exercise 8",ready:false},
-    {title:"Reading – Open Cloze",icon:"📝",count:"1 bài đọc",detail:"Điền từ thích hợp vào đoạn văn.",source:"Review U1–3 (GV), Exercise 9",ready:false},
-    {title:"Reading Comprehension",icon:"📚",count:"Nhiều câu hỏi",detail:"Đọc hiểu và trả lời câu hỏi theo nội dung bài đọc.",source:"Review U1–3 (GV), Exercise 10",ready:false},
-    {title:"Sentence Transformation & Writing",icon:"🖊️",count:"Nhiều dạng",detail:"Viết lại câu, sắp xếp từ và hoàn thành câu theo gợi ý.",source:"Các phần tiếp theo trong tài liệu Review U1–3",ready:false}
+const reviewExerciseCatalog={
+  1:[
+    ["🔊","Pronunciation","Exercise 1 – 18 câu"],
+    ["🎯","Word Stress","Exercise 2 – 10 câu"],
+    ["📘","Vocabulary & Grammar","Exercise 3 – trắc nghiệm tổng hợp"],
+    ["✍️","Verb Forms","Exercise 4 – chia động từ"],
+    ["🧩","Word Forms","Exercise 5 – dạng từ"],
+    ["🔗","Prepositions","Exercise 6 – giới từ"],
+    ["💡","Vocabulary in Context","Exercise 7 – từ gần nghĩa"],
+    ["📖","Reading Cloze","Exercise 8 – điền từ vào đoạn văn"],
+    ["📝","Open Cloze","Exercise 9 – điền một từ"],
+    ["📚","Reading Comprehension","Exercise 10 – đọc hiểu"],
+    ["☑️","True / False / Not Given","Exercise 11 – đọc và xác định thông tin"],
+    ["🧱","Text Completion","Exercise 12 – ghép câu vào đoạn văn"],
+    ["🖊️","Sentence Building","Exercise 13 – viết câu theo gợi ý"],
+    ["🔄","Sentence Transformation","Exercise 14 – viết lại câu"]
   ],
-  2: [],
-  3: [],
-  4: []
+  2:[],3:[],4:[]
 };
-
-function renderReviewMenu(n){
-  const r=reviews.find(x=>x.n===n);
-  const content=document.getElementById("sectionContent");
-  const sets=reviewExerciseCatalog[n] || [];
-  const hasSource=sets.length>0;
-  content.innerHTML=`
-    <div class="review-back">
-      <span class="tag">REVIEW ${n}</span>
-      <h3>🎯 Review ${n}: Units ${r.from}–${r.to}</h3>
-      <p class="review-intro">Chọn đúng dạng bài muốn luyện. Mỗi dạng sẽ gồm nhiều câu nhỏ; học sinh làm từng câu, xem đáp án – giải thích, nhận điểm và có thể làm lại. Không gộp tất cả vào một bài kiểm tra 10 câu.</p>
-    </div>
-    ${hasSource ? `
-      <div class="notice"><strong>Đã nhận tài liệu nguồn Review 1.</strong> Danh mục dưới đây được thiết kế theo các dạng bài trong file Review U1–3 (GV). Số lượng câu/bài hiển thị là số lượng ghi nhận từ tài liệu; các bộ câu hỏi sẽ chỉ được bật sau khi nhập và đối chiếu đáp án.</div>
-      <div class="review-set-grid">
-        ${sets.map((x,i)=>`
-          <article class="review-set pending">
-            <div style="font-size:26px">${x.icon}</div>
-            <span class="review-status pending">Đang chuẩn hóa dữ liệu</span>
-            <h4>${x.title}</h4>
-            <div class="set-meta"><strong>${x.count}</strong> · ${x.source}</div>
-            <p>${x.detail}</p>
-            <button disabled>Chưa mở bài luyện</button>
-          </article>`).join("")}
-      </div>
-    ` : `
-      <div class="notice"><strong>Review ${n} chưa có tài liệu nguồn.</strong> Mình sẽ giữ cùng cấu trúc lựa chọn dạng bài như Review 1, nhưng chưa tự tạo câu hỏi hoặc đáp án khi chưa có file Review tương ứng.</div>
-      <div class="review-set-grid">
-        ${[
-          ["🔊","Pronunciation","Phát âm và nhận diện âm."],
-          ["🎯","Word Stress","Trọng âm từ."],
-          ["📘","Vocabulary","Từ vựng theo Units trong Review."],
-          ["✍️","Grammar","Trắc nghiệm và hoàn thành cấu trúc."],
-          ["🧩","Verb & Word Forms","Chia động từ và dạng từ."],
-          ["📖","Reading","Cloze test và đọc hiểu."],
-          ["🖊️","Writing","Viết lại câu và viết theo gợi ý."]
-        ].map(x=>`
-          <article class="review-set pending">
-            <div style="font-size:26px">${x[0]}</div>
-            <span class="review-status pending">Chờ tài liệu nguồn</span>
-            <h4>${x[1]}</h4>
-            <p>${x[2]}</p>
-            <button disabled>Chưa có câu hỏi</button>
-          </article>`).join("")}
-      </div>
-    `}
-    <p class="small-muted">Lưu ý: số lượng câu trong danh mục không phải số câu đã được đưa lên website. Chỉ các bài đã nhập, kiểm tra đáp án và chạy thử mới được mở cho học sinh.</p>
-  `;
-}
-
-
 function openReview(n){
-  const r=reviews.find(x=>x.n===n);
-  if(!r)return;
-  currentUnit=r.from;
+  const r=reviews.find(x=>x.n===n);if(!r)return;
   document.getElementById("unitTag").textContent="REVIEW "+n;
   document.getElementById("unitTitle").textContent="Review "+n;
   document.getElementById("unitTopic").textContent=`Ôn tập Units ${r.from}–${r.to}`;
   document.getElementById("studyPanel").classList.add("show");
   document.getElementById("studyPanel").scrollIntoView({behavior:"smooth"});
   document.getElementById("lessonTabs").classList.add("hidden");
-  renderReviewMenu(n);
-  document.querySelector(".back").onclick=()=>{
-    document.getElementById("studyPanel").classList.remove("show");
-    document.getElementById("lessonTabs").classList.remove("hidden");
-    document.querySelector(".back").onclick=closePanel;
-    document.getElementById("program").scrollIntoView({behavior:"smooth"});
-  };
+  const sets=reviewExerciseCatalog[n]||[];
+  const content=document.getElementById("sectionContent");
+  content.innerHTML=`<div class="subpage-head"><div><span class="tag">REVIEW ${n}</span><h3>Ôn tập Units ${r.from}–${r.to}</h3><p>Chọn dạng bài muốn luyện. Mỗi dạng được thiết kế thành một bài riêng gồm nhiều câu nhỏ, có chấm điểm và xem đáp án.</p></div><button class="subpage-back" onclick="closePanel()">← Danh sách Unit</button></div>
+  ${sets.length?`<div class="learning-hub">${sets.map((x,i)=>`<article class="learning-card pending"><div class="lc-icon">${x[0]}</div><h4>${x[1]}</h4><p>${x[2]}</p><span class="status-pending">Đang chuẩn hóa câu hỏi và đáp án</span><button disabled>Chưa mở bài</button></article>`).join("")}</div>
+  <div class="notice">Danh mục Review 1 được lấy theo 14 dạng bài trong file “G7 - Review U1-2-3 (GV)”. Cần hoàn tất việc nhập câu hỏi và kiểm tra đáp án trước khi kích hoạt từng bài.</div>`
+  :`<div class="notice">Review ${n} (${r.from}–${r.to}) chưa có danh mục câu hỏi đã xác minh. Cấu trúc sẽ giống Review 1 khi có tài liệu nguồn tương ứng.</div>`}`;
+  document.querySelector(".back").onclick=closePanel;
 }
 
 renderProgram();
