@@ -289,6 +289,23 @@ footer{
 @media(max-width:430px){
   .grid{grid-template-columns:1fr}
 }
+
+.vocab-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.vocab-tools input{flex:1;min-width:180px;padding:11px 13px;border:1px solid var(--line);border-radius:9px}
+.vocab-table-wrap{overflow-x:auto;margin:14px 0}
+.vocab-table{width:100%;border-collapse:collapse;background:white;font-size:14px}
+.vocab-table th,.vocab-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.vocab-table th{background:#eef3fc;color:#24477f}
+.vocab-table tr:hover{background:#f8faff}
+.quiz-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.quiz-question{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-option{display:flex;gap:9px;align-items:flex-start;padding:11px;margin:8px 0;background:#f7f9fc;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.quiz-option:has(input:checked){border-color:var(--blue);background:#edf3ff}
+.quiz-option input{margin-top:3px}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.quiz-result{padding:15px;border-radius:12px;background:#eaf6ef;border:1px solid #cce9d8;margin-top:15px}
+.small-muted{font-size:12px;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -298,7 +315,6 @@ footer{
   <nav>
     <a href="#home">Trang chủ</a>
     <a href="#program">Chương trình</a>
-    <a href="#review">Ôn tập</a>
   </nav>
 </header>
 
@@ -359,16 +375,8 @@ footer{
 
     <div class="content-box" id="sectionContent"></div>
   </section>
-
-  <div class="section-title" id="review">
-    <h2>🎯 Hệ thống Review</h2>
-  </div>
-  <div class="grid" id="reviewGrid"></div>
-
-  <div class="notice">
-    <strong>Thông tin:</strong> Website đang trong giai đoạn xây dựng.
-    Nội dung học tập chính thức sẽ được cập nhật theo các tài liệu
-    từ vựng, ngữ pháp, MLH, SBT, SHS và file nghe đã cung cấp.
+<div class="notice">
+    <strong>Thông tin:</strong> Unit 1 đã có dữ liệu từ vựng, ngữ pháp và một phần bài luyện tập được nhập từ tài liệu giáo viên. Các Unit và Review còn lại sẽ được bổ sung sau khi đối chiếu đầy đủ tài liệu nguồn.
   </div>
 </main>
 
@@ -409,18 +417,56 @@ let selectedAnswer=null;
 let unitCards=[];
 let knownWords=new Set();
 
-const demoCards={
-  7:[
-    {
-      word:"traffic jam",
-      pronunciation:"/ˈtræf.ɪk dʒæm/",
-      type:"noun",
-      meaning:"Tắc đường",
-      example:"There is a traffic jam in the city.",
-      translation:"Có một vụ tắc đường trong thành phố."
-    }
+
+const vocabularyData={
+  1:[
+    ["hobby","/ˈhɒbi/","noun","sở thích"],["doll","/dɒl/","noun","búp bê"],
+    ["dollhouse","/ˈdɒlhaʊs/","noun","nhà búp bê"],["build","/bɪld/","verb","xây dựng"],
+    ["build dollhouses","/bɪld ˈdɒlhaʊsɪz/","phrase","xây nhà búp bê"],["coin","/kɔɪn/","noun","đồng xu"],
+    ["collect","/kəˈlekt/","verb","sưu tầm"],["collect coins","/kəˈlekt kɔɪnz/","phrase","sưu tầm tiền xu"],
+    ["coin collection","/ˈkɔɪn kəˈlekʃn/","noun","bộ sưu tập tiền xu"],["judo","/ˈdʒuːdəʊ/","noun","võ Judo"],
+    ["do judo","/duː ˈdʒuːdəʊ/","phrase","tập võ Judo"],["ride","/raɪd/","verb","đi, cưỡi"],
+    ["ride a bike","/raɪd ə baɪk/","phrase","đạp xe đạp"],["ride a horse","/raɪd ə hɔːrs/","phrase","cưỡi ngựa"],
+    ["rider","/ˈraɪdə(r)/","noun","người cưỡi, người đi xe"],["horse riding","/ˈhɔːrs ˌraɪdɪŋ/","noun","môn cưỡi ngựa"],
+    ["make","/meɪk/","verb","làm, chế tạo"],["model","/ˈmɒdl/","noun","mô hình"],
+    ["make models","/meɪk ˈmɒdlz/","phrase","làm mô hình"],["swimming","/ˈswɪmɪŋ/","noun","môn bơi lội"],
+    ["jogging","/ˈdʒɒɡɪŋ/","noun","môn chạy bộ"],["gardening","/ˈɡɑːdnɪŋ/","noun","việc làm vườn"],
+    ["cooking","/ˈkʊkɪŋ/","noun","việc nấu ăn"],["club","/klʌb/","noun","câu lạc bộ"],
+    ["creativity","/ˌkriːeɪˈtɪvəti/","noun","sự sáng tạo"],["bit","/bɪt/","noun","chút, ít"],
+    ["a bit of creativity","/ə bɪt əv ˌkriːeɪˈtɪvəti/","phrase","một chút sáng tạo"],
+    ["upstairs","/ˌʌpˈsteəz/","adverb","trên lầu"],["cardboard","/ˈkɑːdbɔːd/","noun","bìa cứng"],
+    ["glue","/ɡluː/","noun/verb","keo dán; dán"],["amazing","/əˈmeɪzɪŋ/","adjective","tuyệt vời, đáng kinh ngạc"],
+    ["unusual","/ʌnˈjuːʒuəl/","adjective","khác thường"]
   ]
 };
+
+const practiceQuestions={
+  1:[
+    {q:"They spend 1 hour _______ the Internet.",o:["surf","to surf","surfed","surfing"],a:3,why:"Sau spend + khoảng thời gian, dùng V-ing: spend time doing something."},
+    {q:"We don't want _______ the game any more.",o:["to play","playing","played","play"],a:0,why:"Want được theo sau bởi to-infinitive: want to do something."},
+    {q:"He likes _______ stamps.",o:["collects","collect","to collecting","collecting"],a:3,why:"Like có thể đi với V-ing hoặc to-V; trong các lựa chọn, collecting là đáp án đúng."},
+    {q:"She finds bird-watching _______.",o:["excite","excited","exciting","excitement"],a:2,why:"Sau find + tân ngữ dùng tính từ mô tả sự vật: exciting."},
+    {q:"Jack was _______ pottery yesterday morning.",o:["doing","making","watching","eating"],a:0,why:"Cụm từ dùng trong bài là do pottery."},
+    {q:"I help my mum _______ vegetables in my free time.",o:["play","paint","plant","make"],a:2,why:"Plant vegetables nghĩa là trồng rau."},
+    {q:"His mum usually _______ whenever she _______ free time.",o:["garden - have","gardens - has","will garden - has","will garden - will have"],a:1,why:"Thì hiện tại đơn: chủ ngữ số ít His mum/she dùng gardens và has."},
+    {q:"Carving eggs is _______.",o:["interest","interested","interesting","interestingly"],a:2,why:"Interesting mô tả hoạt động chạm khắc trứng mang lại sự thú vị."},
+    {q:"What do you think _______ carving wood?",o:["on","by","in","about"],a:3,why:"Cấu trúc: What do you think about ...?"},
+    {q:"My sister _______ a bike yesterday.",o:["rode","went","watched","did"],a:0,why:"Ride a bike; yesterday dùng quá khứ đơn rode."}
+  ]
+};
+
+const wordForms=[
+  ["use","use (n), useful (adj), useless (adj), usefully (adv), uselessly (adv)"],
+  ["collect","collection (n), collector (n), collectible (adj)"],
+  ["act","action (n), actor (n), actress (n), active/inactive (adj), actively (adv)"],
+  ["employ","employment (n), employer (n), employee (n), unemployment (n), employed/unemployed (adj)"],
+  ["play","play (n), player (n), playful (adj), playfully (adv)"],
+  ["watch","watch (n), watcher (n), watchful (adj), watchfully (adv)"],
+  ["interest","interest (n), interested/interesting (adj), interestingly (adv)"],
+  ["music","musical (adj), musically (adv), musician (n)"]
+];
+
+let quizState=null;
 
 function renderProgram(){
   const q=document.getElementById("search").value.toLowerCase();
@@ -487,6 +533,9 @@ function openUnit(n){
 
 function closePanel(){
   document.getElementById("studyPanel").classList.remove("show");
+  document.getElementById("lessonTabs").classList.remove("hidden");
+  document.querySelector(".back").onclick=closePanel;
+  quizState=null;
   document.getElementById("program").scrollIntoView({behavior:"smooth"});
 }
 
@@ -497,13 +546,13 @@ function showSection(section,button){
 
   const content=document.getElementById("sectionContent");
   if(section==="vocabulary")renderVocabulary(content);
-  else if(section==="grammar")renderPlaceholder(content,"Grammar","Kiến thức ngữ pháp, công thức, cách dùng và ví dụ.");
-  else if(section==="pronunciation")renderPlaceholder(content,"Pronunciation","Luyện âm, trọng âm và nghe mẫu phát âm.");
-  else if(section==="communication")renderPlaceholder(content,"Communication","Mẫu câu giao tiếp và tình huống thực hành.");
-  else if(section==="skills")renderPlaceholder(content,"Skills","Listening · Speaking · Reading · Writing.");
-  else if(section==="listening")renderPlaceholder(content,"Listening","Bài nghe, câu hỏi, Audio Script và đáp án.");
+  else if(section==="grammar")renderGrammar(content);
   else if(section==="practice")renderPractice(content);
-  else if(section==="test")renderPlaceholder(content,"Unit Test","Bài kiểm tra tổng hợp và tự động tính điểm.");
+  else if(section==="pronunciation")renderPlaceholder(content,"Pronunciation","Phần phát âm sẽ được bổ sung theo tài liệu nguồn của từng Unit.");
+  else if(section==="communication")renderPlaceholder(content,"Communication","Mẫu câu giao tiếp sẽ được bổ sung theo nội dung SGK và tài liệu nguồn.");
+  else if(section==="skills")renderPlaceholder(content,"Skills","Listening · Speaking · Reading · Writing. Nội dung chính thức sẽ được nhập theo từng Unit.");
+  else if(section==="listening")renderPlaceholder(content,"Listening","Bài nghe và bài tập nghe sẽ được đưa vào sau khi đối chiếu file nghe của từng Unit.");
+  else if(section==="test")renderPlaceholder(content,"Unit Test","Ngân hàng câu hỏi và đáp án sẽ được bổ sung sau khi hoàn tất dữ liệu từng Unit.");
 }
 
 function renderPlaceholder(el,title,description){
@@ -516,34 +565,25 @@ function renderPlaceholder(el,title,description){
     </div>`;
 }
 
-function renderVocabulary(el){
-  unitCards=demoCards[currentUnit]||[];
-  flashIndex=0;
-  flipped=false;
 
+function renderVocabulary(el){
+  unitCards=vocabularyData[currentUnit]||[];
+  flashIndex=0; flipped=false;
   if(!unitCards.length){
-    el.innerHTML=`
-      <h3>📚 Vocabulary – Unit ${currentUnit}</h3>
-      <p>Flashcards học từ vựng theo từng Unit.</p>
-      <div class="notice">
-        Bộ từ vựng chính thức của Unit ${currentUnit} sẽ được nhập
-        từ file PDF từ vựng của bạn. Mỗi thẻ sẽ có từ tiếng Anh,
-        phiên âm, từ loại, nghĩa tiếng Việt và ví dụ.
-      </div>`;
+    el.innerHTML=`<h3>📚 Vocabulary – Unit ${currentUnit}</h3><div class="notice">Từ vựng chính thức của Unit ${currentUnit} đang chờ nhập từ tài liệu nguồn.</div>`;
     return;
   }
-
   el.innerHTML=`
     <h3>📚 Vocabulary – Unit ${currentUnit}</h3>
-    <p>Chạm vào thẻ để xem nghĩa và ví dụ.</p>
+    <p>Tra cứu nhanh trong danh sách hoặc học bằng thẻ lật.</p>
+    <div class="vocab-tools"><input id="vocabSearch" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." oninput="filterVocabulary()"></div>
+    <div class="vocab-table-wrap"><table class="vocab-table"><thead><tr><th>Word / Phrase</th><th>IPA</th><th>Type</th><th>Meaning</th></tr></thead><tbody id="vocabRows"></tbody></table></div>
+    <h3>🃏 Flashcards</h3>
     <div class="counter" id="flashCounter"></div>
     <div class="progress"><div id="flashProgress"></div></div>
-    <div class="flashcard" onclick="flipCard()">
-      <div class="flash-inner" id="flashInner">
-        <div class="flash-face flash-front" id="flashFront"></div>
-        <div class="flash-face flash-back" id="flashBack"></div>
-      </div>
-    </div>
+    <div class="flashcard" onclick="flipCard()"><div class="flash-inner" id="flashInner">
+      <div class="flash-face flash-front" id="flashFront"></div><div class="flash-face flash-back" id="flashBack"></div>
+    </div></div>
     <div class="flash-controls">
       <button class="action" onclick="previousCard(event)">← Trước</button>
       <button class="action green" onclick="markKnown(event)">✓ Đã nhớ</button>
@@ -551,84 +591,135 @@ function renderVocabulary(el){
       <button class="action" onclick="nextCard(event)">Tiếp →</button>
     </div>
     <div class="counter" id="knownCounter"></div>
-    <div class="notice">Đây là thẻ dữ liệu minh họa để kiểm tra chức năng.
-    Thay bằng danh sách từ vựng chính thức trước khi đưa cho học sinh.</div>`;
+    <p class="small-muted">Nguồn: Unit 1 – G7 (GV), phần Vocabulary.</p>`;
+  renderVocabularyRows(unitCards);
   updateCard();
+}
+
+function renderVocabularyRows(items){
+  const body=document.getElementById("vocabRows");
+  if(!body)return;
+  body.innerHTML=items.map((c,i)=>`<tr><td><strong>${c[0]}</strong></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join("");
+}
+function filterVocabulary(){
+  const q=document.getElementById("vocabSearch").value.toLowerCase().trim();
+  const filtered=unitCards.filter(c=>c.join(" ").toLowerCase().includes(q));
+  renderVocabularyRows(filtered);
 }
 
 function updateCard(){
-  const c=unitCards[flashIndex];
-  if(!c)return;
+  const c=unitCards[flashIndex]; if(!c)return;
   flipped=false;
   document.getElementById("flashInner").classList.remove("flipped");
-  document.getElementById("flashFront").innerHTML=`
-    <div class="flash-word">${c.word}</div>
-    <div class="flash-pron">${c.pronunciation}</div>
-    <div>${c.type}</div>
-    <div class="flash-hint">Chạm để lật thẻ</div>`;
-  document.getElementById("flashBack").innerHTML=`
-    <div class="flash-word">${c.meaning}</div>
-    <div>${c.example}</div>
-    <div class="flash-hint">${c.translation}</div>`;
-  document.getElementById("flashCounter").textContent=
-    `Thẻ ${flashIndex+1}/${unitCards.length}`;
-  document.getElementById("flashProgress").style.width=
-    ((flashIndex+1)/unitCards.length*100)+"%";
-  document.getElementById("knownCounter").textContent=
-    `Đã nhớ: ${knownWords.size} từ`;
+  document.getElementById("flashFront").innerHTML=`<div class="flash-word">${c[0]}</div><div class="flash-pron">${c[1]}</div><div>${c[2]}</div><div class="flash-hint">Chạm để lật thẻ</div>`;
+  document.getElementById("flashBack").innerHTML=`<div class="flash-word">${c[3]}</div><div class="flash-hint">Nghĩa tiếng Việt</div>`;
+  document.getElementById("flashCounter").textContent=`Thẻ ${flashIndex+1}/${unitCards.length}`;
+  document.getElementById("flashProgress").style.width=((flashIndex+1)/unitCards.length*100)+"%";
+  document.getElementById("knownCounter").textContent=`Đã nhớ: ${knownWords.size} từ`;
 }
+function flipCard(){flipped=!flipped;document.getElementById("flashInner").classList.toggle("flipped",flipped);}
+function nextCard(e){e.stopPropagation();flashIndex=(flashIndex+1)%unitCards.length;updateCard();}
+function previousCard(e){e.stopPropagation();flashIndex=(flashIndex-1+unitCards.length)%unitCards.length;updateCard();}
+function markKnown(e){e.stopPropagation();knownWords.add(currentUnit+"-"+flashIndex);nextCard(e);}
+function markUnknown(e){e.stopPropagation();knownWords.delete(currentUnit+"-"+flashIndex);nextCard(e);}
 
-function flipCard(){
-  flipped=!flipped;
-  document.getElementById("flashInner").classList.toggle("flipped",flipped);
-}
-function nextCard(e){
-  e.stopPropagation();
-  flashIndex=(flashIndex+1)%unitCards.length;
-  updateCard();
-}
-function previousCard(e){
-  e.stopPropagation();
-  flashIndex=(flashIndex-1+unitCards.length)%unitCards.length;
-  updateCard();
-}
-function markKnown(e){
-  e.stopPropagation();
-  knownWords.add(currentUnit+"-"+flashIndex);
-  nextCard(e);
-}
-function markUnknown(e){
-  e.stopPropagation();
-  knownWords.delete(currentUnit+"-"+flashIndex);
-  nextCard(e);
+function renderGrammar(el){
+  if(currentUnit!==1){
+    el.innerHTML=`<h3>📘 Grammar – Unit ${currentUnit}</h3><div class="notice">Nội dung ngữ pháp của Unit ${currentUnit} sẽ được nhập từ tài liệu nguồn.</div>`;
+    return;
+  }
+  el.innerHTML=`
+    <h3>📘 Grammar – Unit 1: Hobbies</h3>
+    <h4>1. The Present Simple – Thì hiện tại đơn</h4>
+    <p><strong>Cách dùng:</strong> Diễn tả thói quen, hoạt động thường xuyên; sự thật hiển nhiên; quy luật và lịch trình cố định.</p>
+    <div class="vocab-table-wrap"><table class="vocab-table">
+      <thead><tr><th>Loại câu</th><th>Với động từ “to be”</th><th>Với động từ thường</th></tr></thead>
+      <tbody>
+        <tr><td>Khẳng định</td><td>S + am/is/are + ...</td><td>S + V(s/es) + ...</td></tr>
+        <tr><td>Phủ định</td><td>S + am/is/are + not + ...</td><td>S + do/does + not + V nguyên mẫu + ...</td></tr>
+        <tr><td>Nghi vấn</td><td>Am/Is/Are + S + ...?</td><td>Do/Does + S + V nguyên mẫu + ...?</td></tr>
+      </tbody></table></div>
+    <p><strong>Dấu hiệu:</strong> always, usually, often, sometimes, rarely, seldom, never; every day/week; once, twice, three times...</p>
+    <p><strong>Quy tắc thêm -s/-es:</strong> Thông thường thêm -s; thêm -es với động từ tận cùng ch, sh, x, s, z, o; phụ âm + y đổi y thành -ies; nguyên âm + y thêm -s.</p>
+    <h4>2. Verbs of liking / disliking – Động từ chỉ sự yêu thích, không thích</h4>
+    <p><strong>Adore, enjoy, fancy, dislike, detest</strong> + V-ing.</p>
+    <p><strong>Like, love, hate, prefer</strong> + V-ing hoặc to-V.</p>
+    <p><strong>Examples:</strong> Thomas adores snowboarding. / We love going to the cinema. / He hates getting up early.</p>
+    <h4>3. Word Form – Một số họ từ trong Unit 1</h4>
+    <div class="vocab-table-wrap"><table class="vocab-table"><thead><tr><th>Từ gốc</th><th>Các dạng từ</th></tr></thead>
+    <tbody>${wordForms.map(x=>`<tr><td><strong>${x[0]}</strong></td><td>${x[1]}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small-muted">Nguồn: Unit 1 – G7 (GV), phần Word Form và Grammar.</p>`;
 }
 
 function renderPractice(el){
-  el.innerHTML=`
-    <h3>✍️ Practice – Unit ${currentUnit}</h3>
-    <p>Bài tập tương tác và tự kiểm tra kiến thức.</p>
-    <div class="notice">
-      Ngân hàng bài tập chính thức sẽ được nhập từ MLH, SBT và SHS.
-      Mỗi câu có đáp án, giải thích và nguồn tài liệu.
-    </div>`;
+  const qs=practiceQuestions[currentUnit]||[];
+  if(!qs.length){
+    el.innerHTML=`<h3>✍️ Practice – Unit ${currentUnit}</h3><div class="notice">Bài tập của Unit ${currentUnit} sẽ được nhập từ MLH, SBT và SHS sau khi đối chiếu đáp án.</div>`;
+    return;
+  }
+  startQuiz(el,qs,`Practice – Unit ${currentUnit}`,"Bài luyện tập chọn lọc từ tài liệu Unit 1 – G7 (GV), Exercise 6.");
 }
+
+function startQuiz(el,questions,title,description){
+  quizState={questions,index:0,answers:{},submitted:false,title,description};
+  renderQuiz(el);
+}
+function renderQuiz(el){
+  const s=quizState, q=s.questions[s.index];
+  if(!s||!q)return;
+  const answered=Object.keys(s.answers).length;
+  el.innerHTML=`
+    <div class="quiz-top"><div><span class="tag">${s.title}</span><h3>${s.title}</h3></div><strong>Câu ${s.index+1}/${s.questions.length}</strong></div>
+    <p>${s.description}</p>
+    <div class="progress"><div style="width:${answered/s.questions.length*100}%"></div></div>
+    <div class="quiz-question"><strong>${s.index+1}. ${q.q}</strong>
+      ${q.o.map((o,i)=>`<label class="quiz-option"><input type="radio" name="quizAnswer" value="${i}" ${s.answers[s.index]===i?"checked":""} ${s.submitted?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join("")}
+    </div>
+    ${s.submitted?`<div class="feedback">${s.answers[s.index]===q.a?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Đáp án:</strong> ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</p><p>${q.why}</p></div>`:""}
+    <div class="quiz-actions">
+      <button class="action" onclick="quizPrevious()" ${s.index===0?"disabled":""}>← Câu trước</button>
+      <button class="action" onclick="quizNext()" ${s.index===s.questions.length-1?"disabled":""}>Câu tiếp →</button>
+      ${!s.submitted?`<button class="action green" onclick="submitQuiz()">Nộp bài</button>`:`<button class="action green" onclick="showQuizResult()">Xem kết quả</button>`}
+    </div>
+    ${s.result!==undefined?`<div class="quiz-result"><h3>Kết quả: ${s.result}/${s.questions.length} câu đúng</h3><p>${Math.round(s.result/s.questions.length*10*10)/10}/10 điểm</p><button class="action" onclick="restartQuiz()">Làm lại</button></div>`:""}
+  `;
+  el.querySelectorAll('input[name="quizAnswer"]').forEach(input=>input.addEventListener("change",e=>{s.answers[s.index]=Number(e.target.value);}));
+}
+function quizPrevious(){if(quizState.index>0){quizState.index--;renderQuiz(document.getElementById("sectionContent"));}}
+function quizNext(){if(quizState.index<quizState.questions.length-1){quizState.index++;renderQuiz(document.getElementById("sectionContent"));}}
+function submitQuiz(){
+  if(Object.keys(quizState.answers).length!==quizState.questions.length){
+    alert("Bạn hãy trả lời đủ tất cả câu hỏi trước khi nộp bài.");return;
+  }
+  quizState.submitted=true;renderQuiz(document.getElementById("sectionContent"));
+}
+function showQuizResult(){
+  quizState.result=quizState.questions.reduce((sum,q,i)=>sum+(quizState.answers[i]===q.a?1:0),0);
+  renderQuiz(document.getElementById("sectionContent"));
+}
+function restartQuiz(){
+  const s=quizState;startQuiz(document.getElementById("sectionContent"),s.questions,s.title,s.description);
+}
+
 
 function openReview(n){
   const r=reviews.find(x=>x.n===n);
+  if(!r)return;
   currentUnit=r.from;
   document.getElementById("unitTag").textContent="REVIEW "+n;
   document.getElementById("unitTitle").textContent="Review "+n;
-  document.getElementById("unitTopic").textContent=
-    `Ôn tập Units ${r.from}–${r.to}`;
+  document.getElementById("unitTopic").textContent=`Ôn tập Units ${r.from}–${r.to}`;
   document.getElementById("studyPanel").classList.add("show");
   document.getElementById("studyPanel").scrollIntoView({behavior:"smooth"});
-  const content=document.getElementById("sectionContent");
   document.getElementById("lessonTabs").classList.add("hidden");
-  content.innerHTML=`
-    <h3>Review ${n}</h3>
-    <p>Ôn tập tổng hợp Units ${r.from}–${r.to}.</p>
-    <div class="notice">Bài tập và đáp án sẽ được cập nhật từ tài liệu ôn tập.</div>`;
-  document.getElementById("unitTag").textContent="REVIEW "+n;
+  const content=document.getElementById("sectionContent");
+  if(n===1){
+    const qs=practiceQuestions[1]||[];
+    startQuiz(content,qs,"Review 1 – phần Unit 1","Hiện đã có câu hỏi được đối chiếu từ tài liệu Unit 1. Nội dung Units 2–3 sẽ được bổ sung khi có đủ nguồn; bài này chưa đại diện cho toàn bộ Review 1.");
+  }else{
+    content.innerHTML=`<h3>Review ${n}: Units ${r.from}–${r.to}</h3>
+      <div class="notice">Phần bài kiểm tra này chưa được mở vì ngân hàng câu hỏi và đáp án của Units ${r.from}–${r.to} chưa được đối chiếu đầy đủ từ tài liệu nguồn. Mình sẽ không tự tạo câu hỏi hoặc đáp án thay cho tài liệu của bạn.</div>`;
+  }
   document.querySelector(".back").onclick=()=>{
     document.getElementById("studyPanel").classList.remove("show");
     document.getElementById("lessonTabs").classList.remove("hidden");
@@ -637,7 +728,6 @@ function openReview(n){
 }
 
 renderProgram();
-renderReviews();
 </script>
 </body>
 </html>
