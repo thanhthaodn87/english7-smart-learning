@@ -351,6 +351,14 @@ footer{
 .answer-input{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:12px}
 @media(max-width:640px){.exercise-item{align-items:flex-start;flex-wrap:wrap}.exercise-item button{width:100%}}
 
+
+.offline-banner{margin:18px auto 0;padding:13px 16px;border:1px solid #b9e4cc;background:#effaf3;color:#176b47;border-radius:12px;font-size:14px;line-height:1.5}
+.audio-list{display:grid;gap:13px;margin-top:16px}
+.audio-item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}
+.audio-item h4{margin:0 0 9px;font-size:15px}
+.audio-item audio{width:100%;display:block}
+.audio-note{font-size:13px;color:var(--muted);line-height:1.6}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{margin:16px;padding:25px}.hero h1{font-size:29px}.container{padding-left:14px;padding-right:14px}.panel{padding:14px}.content-box{padding:14px}}
 </style>
 </head>
 <body>
@@ -379,6 +387,7 @@ footer{
 </section>
 
 <main class="container" id="program">
+  <div class="offline-banner">🟢 <strong>Chế độ tự học offline:</strong> Sau khi tải và giải nén trọn bộ website, học sinh có thể mở index.html và học/nghe bài mà không cần Internet.</div>
 
   <div class="section-title">
     <h2>📖 Chương trình học</h2>
@@ -427,7 +436,7 @@ footer{
 
 <footer>
   ENGLISH 7 – SMART LEARNING<br>
-  Learn today, succeed tomorrow!
+  Learn today, succeed tomorrow!<br><small>Offline-ready learning package</small>
 </footer>
 
 <script>
@@ -591,7 +600,7 @@ const learningCategories=[
   {id:"grammar",icon:"📘",title:"Grammar Exercises",desc:"Chọn từng dạng bài ngữ pháp; không hiển thị phần lý thuyết.",ready:u=>!!(grammarExerciseSets[u]||[]).length,button:"Làm bài"},
   {id:"pronunciation",icon:"🔊",title:"Pronunciation",desc:"Luyện âm, nghe mẫu và làm bài nhận diện âm.",ready:u=>!!pronunciationUnits[u],button:"Luyện phát âm"},
   {id:"communication",icon:"💬",title:"Communication",desc:"Hội thoại, chọn đáp lời và sắp xếp đoạn hội thoại.",ready:u=>u===1,button:"Luyện giao tiếp"},
-  {id:"listening",icon:"🎧",title:"Listening",desc:"Nghe audio của Unit, làm câu hỏi nghe và tự chấm điểm.",ready:u=>u===1,button:"Luyện nghe"},
+  {id:"listening",icon:"🎧",title:"Listening",desc:"Nghe audio của Unit, làm câu hỏi nghe và tự chấm điểm.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Luyện nghe"},
   {id:"reading",icon:"📖",title:"Reading",desc:"Đọc biển báo, điền từ, đọc hiểu và trả lời câu hỏi.",ready:u=>u===1,button:"Luyện đọc"},
   {id:"writing",icon:"✍️",title:"Writing",desc:"Sắp xếp từ, viết câu, đặt câu hỏi và viết lại câu.",ready:u=>u===1,button:"Luyện viết"},
   {id:"practice",icon:"🧩",title:"Mixed Practice",desc:"Chọn bài luyện theo kỹ năng và dạng bài, không chỉ một bài 10 câu.",ready:u=>u===1,button:"Chọn bài luyện"},
@@ -625,17 +634,148 @@ function openLearningCategory(id){
   else if(id==="practice")renderPracticeHub(content);
   else if(id==="test")renderPlaceholder(content,"Unit Test","Bài kiểm tra sẽ được mở khi ngân hàng câu hỏi và đáp án chính thức được đối chiếu.");
 }
-function renderSourceCategory(el,id){
-  const map={
-    communication:{title:"Communication – Unit 1",intro:"Tài liệu Unit 1 có Exercise 14 (chọn đáp lời phù hợp) và Exercise 15 (sắp xếp hội thoại).",tasks:["Exercise 14 – Choose the best response (5 exchanges)","Exercise 15 – Arrange the conversation (3 dialogues)"],note:"Nội dung câu hỏi đã có trong tài liệu giáo viên; cần đối chiếu đáp án cuối trước khi bật chấm điểm."},
-    listening:{title:"Listening – Unit 1",intro:"Tài liệu Unit 1 có Exercise 27, 28 và 29; cần ghép đúng file audio tương ứng.",tasks:["Exercise 27 – Listen and choose (5 questions)","Exercise 28 – Listen twice and choose (4 questions)","Exercise 29 – Listen and decide True / False"],note:"Câu hỏi nghe đã được ghi nhận. Cần đưa các file Ex27 - U1.mp3, Ex28 - U1.mp3 và Ex29 - U1.mp3 vào repository để website phát được audio và hỗ trợ offline."},
-    reading:{title:"Reading – Unit 1",intro:"Tài liệu Unit 1 có bài đọc biển báo, thông báo, cloze test và đọc hiểu.",tasks:["Exercise 16 – Signs and notices","Exercise 17 – Advertisement / notice cloze","Exercise 18 – Reading cloze","Exercise 19 – Reading comprehension","Exercise 20 – Complete the text"],note:"Các dạng bài đã được phân loại theo tài liệu giáo viên; cần nhập nguyên văn đoạn đọc, câu hỏi và đáp án để bật chức năng làm bài."},
-    writing:{title:"Writing – Unit 1",intro:"Tài liệu Unit 1 có nhiều dạng viết câu và tổ chức đoạn văn.",tasks:["Exercise 21 – Make questions (5 câu)","Exercise 22 – Write complete sentences (10 câu)","Exercise 23 – Rearrange words (15 câu)","Exercise 24 – Rewrite sentences (19 câu)","Exercise 25–26 – Arrange sentences / paragraph"],note:"Bài viết tự luận cần có đáp án gợi ý hoặc tiêu chí chấm; các bài sắp xếp câu có thể chấm tự động sau khi xác nhận đáp án."}
-  };
-  const d=map[id];
-  el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${d.title}</h3><p>${d.intro}</p></div><button class="subpage-back" onclick="renderLearningHub()">← Các nội dung học</button></div>
-  <div class="exercise-list">${d.tasks.map((t,i)=>`<article class="exercise-item"><div class="ex-icon">${id==="listening"?"🎧":id==="reading"?"📖":id==="writing"?"✍️":"💬"}</div><div class="ex-body"><span class="status-pending">Đang nhập dữ liệu và đáp án</span><h4>${t}</h4><p>Đã xác định từ tài liệu nguồn Unit 1.</p></div><button disabled>Chưa mở bài</button></article>`).join("")}</div><div class="notice">${d.note}</div>`;
+
+const supplementaryExercises={
+ communication:[
+  {title:"Exercise 1 – Choose the best response",kind:"quiz",questions:[
+   {q:"A: What do you like doing in your free time? B: ______",o:["I like collecting stamps.","I am fourteen.","It's on the table.","At 7 o'clock."],a:0,why:"Hỏi về hoạt động lúc rảnh, trả lời bằng sở thích."},
+   {q:"A: Would you like to go cycling with me? B: ______",o:["Yes, I'd love to.","I cycle yesterday.","No, I am not.","It's a bicycle."],a:0,why:"Lời mời Would you like...? có thể đáp: Yes, I'd love to."},
+   {q:"A: How often do you play badminton? B: ______",o:["At the sports centre.","Twice a week.","With my brother.","It's exciting."],a:1,why:"How often hỏi tần suất."},
+   {q:"A: I think making models is interesting. B: ______",o:["I agree. It's fun.","I'm twelve.","On Sunday.","In my bedroom."],a:0,why:"Đây là lời đồng tình phù hợp."},
+   {q:"A: Thank you for your help. B: ______",o:["You're welcome.","Good idea.","Here you are.","Never mind."],a:0,why:"You're welcome là lời đáp tự nhiên khi được cảm ơn."}
+  ]},
+  {title:"Exercise 2 – Everyday conversations",kind:"quiz",questions:[
+   {q:"A: Do you enjoy gardening? B: ______",o:["Yes, I do. It helps me relax.","Yes, I am gardening now.","No, I haven't.","At the garden."],a:0,why:"Do you enjoy...? hỏi về sở thích."},
+   {q:"A: Why do you like taking photos? B: ______",o:["Because it's creative.","Three times.","A camera.","Last week."],a:0,why:"Why hỏi lý do, dùng Because."},
+   {q:"A: Let's join the chess club. B: ______",o:["That's a great idea!","I joined yesterday.","It's a chess.","At school yesterday."],a:0,why:"Đáp lời đề xuất phù hợp."},
+   {q:"A: Can you teach me how to make a paper plane? B: ______",o:["Of course. It's easy.","I am a plane.","Every day.","No, I don't like."],a:0,why:"Can you...? yêu cầu giúp đỡ, đáp lời đồng ý."},
+   {q:"A: What do you think of my coin collection? B: ______",o:["It's amazing!","I collect yesterday.","At home.","Two coins."],a:0,why:"What do you think of...? hỏi nhận xét."}
+  ]}
+ ],
+ listening:[
+  {title:"Exercise 1 – Listen and choose",kind:"listening",script:"Hello, my name is Lucy. I have three hobbies. I enjoy reading books because I can learn new things. I also collect postcards from different countries. At weekends, I often ride my bike in the park with my brother. I want to learn how to play the guitar next year.",questions:[
+   {q:"What is Lucy's first hobby?",o:["Reading books","Playing football","Cooking"],a:0,why:"Lucy says she enjoys reading books."},
+   {q:"Why does Lucy like reading?",o:["It is cheap.","She can learn new things.","Her brother likes it."],a:1,why:"She reads because she can learn new things."},
+   {q:"What does Lucy collect?",o:["Coins","Stickers","Postcards"],a:2,why:"She collects postcards from different countries."},
+   {q:"Where does she ride her bike?",o:["At school","In the park","At the beach"],a:1,why:"She often rides her bike in the park."},
+   {q:"What does Lucy want to learn next year?",o:["The guitar","Swimming","Painting"],a:0,why:"She wants to learn to play the guitar."}
+  ]},
+  {title:"Exercise 2 – Listen and decide True or False",kind:"listening",script:"Tom is a student in class 7A. His favourite hobby is making models. He started this hobby two years ago. He usually makes cars and planes from paper and cardboard. Making models is sometimes difficult, but Tom thinks it is relaxing. He shares his models with his friends every Friday.",questions:[
+   {q:"Tom is in class 7A.",o:["True","False"],a:0,why:"The recording says he is in class 7A."},
+   {q:"He started making models last month.",o:["True","False"],a:1,why:"He started two years ago."},
+   {q:"He makes cars and planes.",o:["True","False"],a:0,why:"The passage mentions cars and planes."},
+   {q:"Tom thinks making models is relaxing.",o:["True","False"],a:0,why:"He says it is relaxing."},
+   {q:"He shares his models every Monday.",o:["True","False"],a:1,why:"He shares them every Friday."}
+  ]}
+ ],
+ reading:[
+  {title:"Exercise 1 – Read and choose",kind:"reading",passage:"Mai has a busy but enjoyable week. She loves doing judo after school on Tuesdays and Thursdays. At the weekend, she often helps her father in the garden. She grows flowers and vegetables. Her younger brother doesn't enjoy gardening, but he likes building models. They sometimes show their projects to each other and share ideas. Mai thinks hobbies are a good way to relax and learn useful skills.",questions:[
+   {q:"When does Mai do judo?",o:["Every morning","On Tuesdays and Thursdays","At weekends","On Mondays"],a:1,why:"The passage says Tuesdays and Thursdays."},
+   {q:"Who does Mai help in the garden?",o:["Her mother","Her teacher","Her father","Her brother"],a:2,why:"She helps her father."},
+   {q:"What does her brother like doing?",o:["Growing flowers","Building models","Doing judo","Cooking"],a:1,why:"He likes building models."},
+   {q:"What do the children sometimes do?",o:["Sell their projects","Show projects and share ideas","Play judo together","Go shopping"],a:1,why:"They show projects to each other and share ideas."},
+   {q:"What is the best title for the passage?",o:["A school day","Useful hobbies","A family holiday","A sports competition"],a:1,why:"The passage describes hobbies and their benefits."}
+  ]},
+  {title:"Exercise 2 – Complete the passage",kind:"quiz",passage:"Many students have hobbies. Some enjoy (1) ______ books because reading helps them learn. Others like (2) ______ stamps or coins. Outdoor hobbies, such as cycling and gardening, help students stay (3) ______. A hobby should be enjoyable, not something that makes us feel (4) ______.",questions:[
+   {q:"Blank (1)",o:["read","reading","reads","to reading"],a:1,why:"Enjoy + V-ing: enjoy reading."},
+   {q:"Blank (2)",o:["collect","collects","collecting","collected"],a:2,why:"Like + V-ing is correct here."},
+   {q:"Blank (3)",o:["active","activity","actively","act"],a:0,why:"Stay + adjective: stay active."},
+   {q:"Blank (4)",o:["relax","relaxed","relaxing","relaxation"],a:1,why:"Feel relaxed describes how a person feels."}
+  ]}
+ ],
+ writing:[
+  {title:"Exercise 1 – Put the words in the correct order",kind:"writing",items:[
+   ["often / I / in my free time / read books","I often read books in my free time."],
+   ["enjoys / my sister / taking photos","My sister enjoys taking photos."],
+   ["you / how often / play chess / do / ?","How often do you play chess?"],
+   ["is / making models / interesting / very","Making models is very interesting."],
+   ["doesn't / collecting coins / he / like","He doesn't like collecting coins."]
+  ]},
+  {title:"Exercise 2 – Write complete sentences",kind:"writing",items:[
+   ["My brother / enjoy / play football.","My brother enjoys playing football."],
+   ["They / not like / get up early.","They do not like getting up early."],
+   ["How often / she / go swimming?","How often does she go swimming?"],
+   ["Lan / collect / postcards / since 2022.","Lan has collected postcards since 2022."],
+   ["I / think / gardening / relaxing.","I think gardening is relaxing."]
+  ]},
+  {title:"Exercise 3 – Rewrite the sentences",kind:"writing",items:[
+   ["I like reading books.","I enjoy reading books."],
+   ["My hobby is making paper flowers.","I like making paper flowers."],
+   ["It takes me 30 minutes to cycle to the park.","I spend 30 minutes cycling to the park."]
+  ]}
+ ]
+};
+
+const officialListeningAudio={
+  1:[
+    {title:"Exercise 27 – Listen and choose (5 câu)",file:"Ex27 - U1.mp3"},
+    {title:"Exercise 28 – Listen and choose (4 câu)",file:"Ex28 - U1.mp3"},
+    {title:"Exercise 29 – True / False (4 câu)",file:"Ex29 - U1.mp3"}
+  ],
+  2:[
+    {title:"Exercise 29 – Listen and choose (5 câu)",file:"Ex29.mp3"},
+    {title:"Exercise 30 – Listen and choose (4 câu)",file:"Ex30.mp3"},
+    {title:"Exercise 31 – True / False",file:"Ex31.mp3"}
+  ],
+  3:[
+    {title:"Exercise 27 – Listen and choose (5 câu)",file:"Ex27.mp3"},
+    {title:"Exercise 28 – Listen and choose (4 câu)",file:"Ex28.mp3"},
+    {title:"Exercise 29 – True / False",file:"Ex29(1).mp3"}
+  ],
+  4:[{title:"Listening practice – Track 1",file:"G7 - Ex24.mp3"},{title:"Listening practice – Track 2",file:"G7 - Ex25.mp3"}],
+  5:[{title:"Listening practice – Track 1",file:"G7 - U5 - Ex24.mp3"},{title:"Listening practice – Track 2",file:"G7 - U5 - Ex25.mp3"}],
+  6:[{title:"Listening practice – Track 1",file:"Ex22 - G7.mp3"},{title:"Listening practice – Track 2",file:"Ex23 - G7.mp3"}],
+  7:[{title:"Unit 7 – Listening audio",file:"Unit 7 - K7.mp3"}],
+  8:[{title:"Unit 8 – Listening audio",file:"Unit 8.mp3"}],
+  9:[{title:"Unit 9 – Listening tracks 1 & 2",file:"Unit 9 - 1, 2.mp3"}],
+  10:[{title:"Unit 10 – Listening tracks 1 & 2",file:"Unit 10 - 1, 2.mp3"}],
+  11:[{title:"Unit 11 – Listening tracks 1 & 2",file:"AUDIO 1 +2 - U11-G7.mp3"}],
+  12:[{title:"Unit 12 – Listening tracks 1 & 2",file:"LIS 1 + 2 U12-G7.mp3"}]
+};
+function renderOfficialListening(el){
+ const tracks=officialListeningAudio[currentUnit]||[];
+ el.innerHTML=`<button class="action review-back" onclick="renderLearningHub()">← Các nội dung học</button>
+ <h3>🎧 Listening – Unit ${currentUnit}</h3>
+ <p class="review-intro">Các tệp nghe gốc được lưu cùng website. Khi đã giải nén đầy đủ thư mục, học sinh có thể phát audio ngoại tuyến, không cần kết nối mạng.</p>
+ ${tracks.length?`<div class="audio-list">${tracks.map((t,i)=>`<article class="audio-item"><h4>${i+1}. ${t.title}</h4><audio controls preload="metadata" src="${t.file}">Trình duyệt không hỗ trợ phát âm thanh.</audio><p class="audio-note">Nếu không phát được, kiểm tra xem tệp MP3 có nằm cùng thư mục với index.html hay không.</p></article>`).join("")}</div>`:`<div class="notice">Chưa có tệp nghe được xác nhận cho Unit này.</div>`}
+ <p class="small-muted">Lưu ý: audio đã được đóng gói để nghe offline. Ngân hàng câu hỏi nghe tương ứng sẽ tiếp tục được đối chiếu theo đề BTBT và đáp án GV; không sử dụng câu hỏi nghe tự tạo thay thế đề gốc.</p>`;
 }
+
+function renderSourceCategory(el,id){
+ if(id==="listening"){renderOfficialListening(el);return;}
+ const titles={communication:"Communication",listening:"Listening",reading:"Reading",writing:"Writing"};
+ const sets=supplementaryExercises[id]||[];
+ el.innerHTML=`<h3>${titles[id]} – Unit ${currentUnit}</h3>
+ <p class="review-intro">Bài luyện bổ trợ được thiết kế theo chủ đề Unit 1 – Hobbies. Mỗi bài được đánh số lại từ câu 1. Đây là bài tự luyện bổ sung, không thay thế bài gốc trong SGK/SBT.</p>
+ <div class="review-set-grid">${sets.map((x,i)=>`<article class="review-set available">
+ <div style="font-size:25px">${id==="communication"?"💬":id==="listening"?"🎧":id==="reading"?"📖":"✍️"}</div>
+ <span class="review-status">Có bài luyện</span><h4>${x.title}</h4>
+ <div class="set-meta">${x.kind==="writing"?x.items.length+" câu":x.questions.length+" câu hỏi"}</div>
+ <p>${id==="listening"?"Nghe đoạn văn bằng giọng đọc tiếng Anh của trình duyệt, sau đó trả lời câu hỏi.":id==="reading"?"Đọc văn bản và trả lời câu hỏi.":id==="writing"?"Tự viết câu trả lời rồi mở đáp án gợi ý để đối chiếu.":"Chọn đáp lời phù hợp với tình huống giao tiếp."}</p>
+ <button onclick="openSupplementaryExercise('${id}',${i})">Bắt đầu luyện tập</button></article>`).join("")}</div>`;
+}
+function openSupplementaryExercise(category,index){
+ const set=supplementaryExercises[category][index],el=document.getElementById("sectionContent");
+ if(set.kind==="writing"){renderWritingSet(el,set);return;}
+ if(set.kind==="listening"){
+  el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'listening')">← Danh sách bài nghe</button>
+  <h3>${set.title}</h3><p>Nghe ít nhất hai lần trước khi trả lời.</p>
+  <button class="action green" onclick="speakPronunciation(${JSON.stringify(set.script).replace(/</g,"\\u003c")},'en-GB',0.88)">🔊 Phát bài nghe</button>
+  <button class="action" onclick="document.getElementById('listenScript').hidden=false">Hiện lời thoại (sau khi làm)</button>
+  <div id="listenScript" class="notice" hidden>${set.script}</div><div id="suppQuiz"></div>`;
+  startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài nghe bổ trợ – Unit 1.");
+  return;
+ }
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'${category}')">← Danh sách bài</button>
+ <h3>${set.title}</h3>${set.passage?`<div class="quiz-question">${set.passage}</div>`:""}<div id="suppQuiz"></div>`;
+ startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài luyện bổ trợ – Unit 1.");
+}
+function renderWritingSet(el,set){
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Danh sách bài viết</button>
+ <h3>${set.title}</h3><p>Học sinh tự viết vào vở hoặc tự nhẩm câu trả lời, sau đó chọn “Xem đáp án gợi ý”.</p>
+ ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Xem đáp án gợi ý</button><div class="feedback" hidden>${x[1]}</div></div></div>`).join("")}`;
+}
+
 function renderPracticeHub(el){
   const cats=[
     ["📘","Grammar","Bốn bộ bài tập: chọn dạng đúng, chia động từ, V-ing và word form.",()=>openLearningCategory("grammar"),true],
@@ -674,7 +814,23 @@ const pronunciationUnits={
       {q:"Which word contains the sound /ə/?",opts:["bird","away","learn","world"],a:1,why:"Away /əˈweɪ/ có âm /ə/ ở âm tiết đầu."},
       {q:"Which word contains the sound /ɜː/?",opts:["answer","common","burn","neighbour"],a:2,why:"Burn /bɜːn/ có nguyên âm dài /ɜː/."},
       {q:"Which pair has the same target sound /ɜː/?",opts:["bird – learn","away – burn","answer – world","common – neighbour"],a:0,why:"Bird và learn đều chứa âm /ɜː/."},
-      {q:"The vowel sound in the first syllable of “common” is ...",opts:["/ɜː/","/ə/","/iː/","/æ/"],a:1,why:"Common /ˈkɒmən/ có âm /ə/ ở âm tiết thứ hai."}
+      {q:"The vowel sound in the first syllable of “common” is ...",opts:["/ɜː/","/ə/","/iː/","/æ/"],a:1,why:"Common /ˈkɒmən/ có âm /ə/ ở âm tiết thứ hai."},
+      {q:"Which word contains /ɜː/?",opts:["bird","away","answer","common"],a:0,why:"Bird /bɜːd/ có âm /ɜː/."},
+      {q:"Which word contains /ə/?",opts:["learn","world","teacher","burn"],a:2,why:"Teacher /ˈtiːtʃə(r)/ có âm /ə/ ở âm tiết cuối."},
+      {q:"Which word has the long vowel /ɜː/?",opts:["person","about","banana","sofa"],a:0,why:"Person /ˈpɜːsən/ có âm /ɜː/."},
+      {q:"Which word has /ə/ in an unstressed syllable?",opts:["doctor","bird","turn","first"],a:0,why:"Doctor /ˈdɒktə(r)/ có âm /ə/ ở âm tiết cuối."},
+      {q:"Choose the word with /ɜː/.",opts:["early","ago","open","paper"],a:0,why:"Early /ˈɜːli/ bắt đầu bằng /ɜː/."},
+      {q:"Choose the word with /ə/.",opts:["around","girl","shirt","work"],a:0,why:"Around /əˈraʊnd/ bắt đầu bằng /ə/."},
+      {q:"Which pair both contains /ɜː/?",opts:["learn – first","away – about","teacher – sofa","common – doctor"],a:0,why:"Learn và first đều có /ɜː/."},
+      {q:"Which pair contains /ə/ in the final syllable?",opts:["teacher – doctor","bird – shirt","turn – learn","first – world"],a:0,why:"Teacher và doctor có âm /ə/ ở âm tiết cuối."},
+      {q:"The first sound in “about” is ...",opts:["/ə/","/ɜː/","/æ/","/ʌ/"],a:0,why:"About /əˈbaʊt/ bắt đầu bằng schwa."},
+      {q:"The vowel sound in “girl” is ...",opts:["/ə/","/ɜː/","/ɪ/","/e/"],a:1,why:"Girl /ɡɜːl/ có âm /ɜː/."},
+      {q:"Which word has a schwa sound?",opts:["support","bird","learn","turn"],a:0,why:"Support /səˈpɔːt/ có /ə/ ở âm tiết đầu."},
+      {q:"Which word has /ɜː/?",opts:["Thursday","banana","about","sofa"],a:0,why:"Thursday /ˈθɜːzdeɪ/ có âm /ɜː/."},
+      {q:"Which word has /ə/ in its pronunciation?",opts:["sister","first","world","work"],a:0,why:"Sister /ˈsɪstə(r)/ có âm /ə/ ở âm tiết cuối."},
+      {q:"Which word begins with /ɜː/?",opts:["earn","around","again","away"],a:0,why:"Earn /ɜːn/ bắt đầu bằng /ɜː/."},
+      {q:"Which word begins with /ə/?",opts:["appear","person","perfect","service"],a:0,why:"Appear /əˈpɪə(r)/ bắt đầu bằng /ə/."},
+      {q:"Choose the correct statement about /ə/.",opts:["It is usually unstressed and short.","It is always a long vowel.","It is the same as /ɜː/.","It only occurs at the beginning of words."],a:0,why:"Schwa thường xuất hiện trong âm tiết không nhấn và được phát âm nhẹ."}
     ]
   }
 };
