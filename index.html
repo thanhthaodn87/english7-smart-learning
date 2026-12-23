@@ -368,6 +368,27 @@ footer{
 .listening-task audio{width:100%;margin:8px 0}
 
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{margin:16px;padding:25px}.hero h1{font-size:29px}.container{padding-left:14px;padding-right:14px}.panel{padding:14px}.content-box{padding:14px}}
+
+.result-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:20px 22px;margin:0 0 18px;border:2px solid #a9d9bd;border-radius:16px;
+  background:linear-gradient(135deg,#eaf8ef,#f5fbf7);color:#145b3b;
+}
+.result-summary h3{margin:0 0 7px;font-size:20px}
+.result-summary p{margin:4px 0;line-height:1.5}
+.result-score{
+  min-width:112px;text-align:center;padding:13px 17px;border-radius:13px;
+  background:#16865b;color:white;font-size:27px;font-weight:800;
+}
+.result-score small{display:block;font-size:12px;font-weight:600;margin-top:3px}
+.result-review{margin-top:16px}
+.result-summary .result-detail{font-size:14px;color:#24563e}
+.self-check-label{
+  display:inline-block;margin:5px 0 12px;padding:5px 10px;border-radius:20px;
+  background:#fff4db;color:#805b12;font-size:12px;font-weight:700;
+}
+.suggested-answer{margin-top:10px;padding:12px;border-left:4px solid #16865b;background:#effaf3;border-radius:8px}
+
 </style>
 </head>
 <body>
@@ -813,17 +834,17 @@ function renderListeningTask(){
     </div>
     <div class="listening-instructions">${t.instructions} You can play the audio more than once.</div>
     <div class="listening-task"><audio controls preload="metadata" src="${t.file}">Your browser does not support audio.</audio></div>
+    ${st.checked&&t.answers?`<div class="result-summary"><div><h3>Task result</h3><p><strong>${t.questions.reduce((n,q,i)=>n+(st.answers[i]===t.answers[i]?1:0),0)} / ${t.questions.length}</strong> correct answers</p><p class="result-detail">Incorrect answers: ${t.questions.length-t.questions.reduce((n,q,i)=>n+(st.answers[i]===t.answers[i]?1:0),0)}</p></div><div class="result-score">${(t.questions.reduce((n,q,i)=>n+(st.answers[i]===t.answers[i]?1:0),0)/t.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div>`:""}
     ${t.questions.map((q,i)=>`
       <div class="listening-q">
         <strong>${i+1}. ${q.q}</strong>
         ${q.o.map((o,j)=>`<label class="quiz-option"><input type="radio" name="listen_${i}" value="${j}" ${st.answers[i]===j?"checked":""} ${st.checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join("")}
-        ${st.checked&&t.answers?`<div class="feedback">${st.answers[i]===st.answers[i]?"":""}${st.answers[i]===st.answers[i] && st.answers[i]===undefined?"":""}${st.answers[i]===t.answers[i]?"✓ Correct":"✗ Try again"}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+t.answers[i])}. ${q.o[t.answers[i]]}</p></div>`:""}
+        ${st.checked&&t.answers?`<div class="feedback">${st.answers[i]===t.answers[i]?"✓ Correct":"✗ Incorrect"}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+t.answers[i])}. ${q.o[t.answers[i]]}</p></div>`:""}
       </div>`).join("")}
     <div class="quiz-actions">
       ${!st.checked?`<button class="action green" onclick="checkListeningTask()">Check answers</button>`:`<button class="action green" onclick="resetListeningTask()">Try again</button>`}
       <button class="action" onclick="renderOfficialListening(document.getElementById('sectionContent'))">Back to listening tasks</button>
     </div>
-    ${st.checked&&t.answers?`<div class="listening-result"><strong>Your result: ${t.questions.reduce((n,q,i)=>n+(st.answers[i]===t.answers[i]?1:0),0)} / ${t.questions.length}</strong></div>`:""}
     ${st.checked&&!t.answers?`<div class="notice">${t.answerNote||"The answer key has not been provided, so automatic marking is not available for this task yet."}</div>`:""}
   `;
   el.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",e=>{
@@ -869,9 +890,9 @@ function openSupplementaryExercise(category,index){
  startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài luyện bổ trợ – Unit 1.");
 }
 function renderWritingSet(el,set){
- el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to task list viết</button>
- <h3>${set.title}</h3><p>Write your answers in your notebook. Then click “Show suggested answer” to check.</p>
- ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show suggested answer</button><div class="feedback" hidden>${x[1]}</div></div></div>`).join("")}`;
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to task list</button>
+ <h3>${set.title}</h3><span class="self-check-label">SELF-CHECK · NO AUTOMATIC SCORE</span><p>Write your answers in your notebook. Then click “Show Suggested Answer” and compare your work with the model answer. Correct your work if needed.</p>
+ ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div></div>`).join("")}`;
 }
 
 function renderPracticeHub(el){
@@ -1007,7 +1028,7 @@ function renderPronunciationQuiz(el,questions){
       if(index<questions.length-1){index++;checked=false;draw();}
       else{
         const score=questions.reduce((s,q,i)=>s+(answers[i]===q.a?1:0),0);
-        el.innerHTML=`<div class="quiz-result"><h3>Hoàn thành luyện tập!</h3><p>Bạn đúng ${score}/${questions.length} câu.</p><button class="action" id="pronAgain">Try again</button></div>`;
+        el.innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${questions.length}</strong> correct answers</p><p class="result-detail">${questions.length-score} incorrect · ${Math.round(score/questions.length*100)}% correct</p></div><div class="result-score">${(score/questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><button class="action green" id="pronAgain">Try again</button><h4>Answer review</h4><div class="result-review">${questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q.q}</strong><p class="feedback">${answers[i]===q.a?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`).join("")}</div>`;
         el.querySelector("#pronAgain").onclick=()=>{index=0;answers={};checked=false;draw();};
       }
     };
@@ -1221,7 +1242,8 @@ function grammarMove(dir){
   const s=grammarQuiz;
   if(s.index===s.set.questions.length-1&&dir>0){
     const score=s.set.questions.reduce((a,q,i)=>a+(grammarAnswerCorrect(s,i)?1:0),0);
-    document.getElementById("sectionContent").innerHTML=`<div class="quiz-result"><h3>Hoàn thành ${s.set.title}</h3><p>Kết quả: <strong>${score}/${s.set.questions.length}</strong> câu đúng (${Math.round(score/s.set.questions.length*100)}%).</p><button class="action green" onclick="startGrammarSet(${grammarExerciseSets[currentUnit].indexOf(s.set)})">Try again</button> <button class="action" onclick="renderGrammar(document.getElementById('sectionContent'))">Choose another task</button></div>`;
+    const wrong=s.set.questions.length-score;
+    document.getElementById("sectionContent").innerHTML=`<div class="result-summary"><div><h3>Task completed!</h3><p><strong>${score} / ${s.set.questions.length}</strong> correct answers</p><p class="result-detail">${wrong} incorrect · ${Math.round(score/s.set.questions.length*100)}% correct</p></div><div class="result-score">${(score/s.set.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div><div class="quiz-actions"><button class="action green" onclick="startGrammarSet(${grammarExerciseSets[currentUnit].indexOf(s.set)})">Try again</button><button class="action" onclick="renderGrammar(document.getElementById('sectionContent'))">Choose another task</button></div><h4>Answer review</h4><div class="result-review">${s.set.questions.map((q,i)=>`<div class="quiz-question"><strong>${i+1}. ${q[0]}</strong><p class="feedback">${grammarAnswerCorrect(s,i)?"✓ Correct":"✗ Incorrect"}</p><p><strong>Correct answer:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`).join("")}</div>`;
     return;
   }
   s.index=Math.max(0,Math.min(s.set.questions.length-1,s.index+dir));renderGrammarQuestion();
@@ -1238,6 +1260,7 @@ function renderQuiz(el){
   if(!s||!q)return;
   const answered=Object.keys(s.answers).length;
   el.innerHTML=`
+    ${s.result!==undefined?`<div class="result-summary"><div><h3>Task result</h3><p><strong>${s.result} / ${s.questions.length}</strong> correct answers</p><p class="result-detail">${s.questions.length-s.result} incorrect · ${Math.round(s.result/s.questions.length*100)}% correct</p></div><div class="result-score">${(s.result/s.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div>`:""}
     <div class="quiz-top"><div><span class="tag">${s.title}</span><h3>${s.title}</h3></div><strong>Question ${s.index+1}/${s.questions.length}</strong></div>
     <p>${s.description}</p>
     <div class="progress"><div style="width:${answered/s.questions.length*100}%"></div></div>
@@ -1250,7 +1273,7 @@ function renderQuiz(el){
       <button class="action" onclick="quizNext()" ${s.index===s.questions.length-1?"disabled":""}>Next →</button>
       ${!s.submitted?`<button class="action green" onclick="submitQuiz()">Nộp bài</button>`:`<button class="action green" onclick="showQuizResult()">View results</button>`}
     </div>
-    ${s.result!==undefined?`<div class="quiz-result"><h3>Kết quả: ${s.result}/${s.questions.length} câu đúng</h3><p>${Math.round(s.result/s.questions.length*10*10)/10}/10 điểm</p><button class="action" onclick="restartQuiz()">Try again</button></div>`:""}
+    ${s.result!==undefined?`<div class="quiz-actions"><button class="action green" onclick="restartQuiz()">Try again</button></div>`:""}
   `;
   el.querySelectorAll('input[name="quizAnswer"]').forEach(input=>input.addEventListener("change",e=>{s.answers[s.index]=Number(e.target.value);}));
 }
