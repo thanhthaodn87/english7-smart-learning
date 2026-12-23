@@ -419,8 +419,8 @@ footer{
 <header>
   <div class="logo">ENGLISH <span>7</span> | SMART LEARNING</div>
   <nav>
-    <a href="#home">Trang chủ</a>
-    <a href="#program">Chương trình</a>
+    <a href="#home">Home</a>
+    <a href="#program">Learning Programme</a>
   </nav>
 </header>
 
@@ -433,7 +433,7 @@ footer{
       và kiểm tra kiến thức theo từng chủ đề.
     </p>
     <button class="primary" onclick="document.getElementById('program').scrollIntoView({behavior:'smooth'})">
-      Khám phá bài học →
+      Explore Lessons →
     </button>
   </div>
   <div class="hero-icon">📚🎓</div>
@@ -547,6 +547,75 @@ const vocabularyData={
   ]
 };
 
+
+// Vocabulary practice: multiple-choice sentence completion based on Unit 1 word list.
+const vocabularyPracticeSets={
+  1:[
+    {title:"Task 1 – Choose the correct word",questions:[
+      {q:"My favourite ______ is collecting coins.",o:["hobby","club","model","glue"],a:0,why:"Hobby means an activity you enjoy doing in your free time."},
+      {q:"Lan has a beautiful ______ of old coins.",o:["cardboard","collection","creativity","dollhouse"],a:1,why:"A collection is a group of things that you collect."},
+      {q:"My brother likes to ______ models of planes.",o:["ride","build","glue","jog"],a:1,why:"Build models means make models."},
+      {q:"She keeps her dolls in a big ______.",o:["dollhouse","coin","club","horse"],a:0,why:"A dollhouse is a small toy house for dolls."},
+      {q:"We need paper, scissors and ______ to make this model.",o:["judo","glue","jogging","creativity"],a:1,why:"Glue is used to stick things together."},
+      {q:"My sister goes ______ every morning to keep fit.",o:["gardening","cooking","jogging","collecting"],a:2,why:"Jogging is running slowly for exercise."},
+      {q:"Tom learns ______ at the sports centre.",o:["judo","cardboard","coin","model"],a:0,why:"Do judo means practise the martial art judo."},
+      {q:"Making things from paper needs a bit of ______.",o:["neighbour","creativity","upstairs","rider"],a:1,why:"Creativity is the ability to make or think of new things."}
+    ]},
+    {title:"Task 2 – Complete the sentences",questions:[
+      {q:"My uncle collects stamps. He has a large stamp ______.",o:["collection","collect","collector","collecting"],a:0,why:"Collection is the noun for a group of collected items."},
+      {q:"I often ______ my bike to school.",o:["make","ride","build","glue"],a:1,why:"The correct phrase is ride a bike."},
+      {q:"My grandparents enjoy ______ in their garden.",o:["gardening","judo","dollhouse","coin"],a:0,why:"Gardening is the activity of working in a garden."},
+      {q:"My mother loves ______ new dishes for our family.",o:["cooking","riding","collecting","jogging"],a:0,why:"Cooking means preparing food."},
+      {q:"We use ______ to make the walls of the dollhouse.",o:["cardboard","coin","club","horse riding"],a:0,why:"Cardboard is thick, stiff paper used for making things."},
+      {q:"The new game is really ______. I want to play it again.",o:["unusual","amazing","upstairs","common"],a:1,why:"Amazing means very surprising or impressive."},
+      {q:"My classroom is ______, on the first floor.",o:["upstairs","amazing","unusual","creative"],a:0,why:"Upstairs means on or to an upper floor."},
+      {q:"Cycling and swimming are popular ______.",o:["hobbies","glue","dollhouses","coins"],a:0,why:"Hobbies are activities people enjoy in their free time."}
+    ]},
+    {title:"Task 3 – Vocabulary in context",questions:[
+      {q:"Choose the best word: My sister makes small houses for her toys. She likes making ______.",o:["dollhouses","coin collections","clubs","models"],a:0,why:"A dollhouse is a small house made for dolls."},
+      {q:"Choose the best word: Peter goes on a horse every weekend. He enjoys ______.",o:["horse riding","jogging","cooking","gardening"],a:0,why:"Horse riding is the activity of riding a horse."},
+      {q:"Choose the best word: Anna is good at thinking of new ideas. She is very ______.",o:["creative","common","upstairs","unusual"],a:0,why:"Creative describes someone who uses imagination to make or think of new things."},
+      {q:"Choose the best word: I have a small amount of free time. I have a ______ of free time.",o:["bit","club","rider","model"],a:0,why:"A bit means a small amount."},
+      {q:"Choose the best word: This design is not usual. It is ______.",o:["unusual","common","amazing","upstairs"],a:0,why:"Unusual means different from what is usual or expected."},
+      {q:"Choose the best word: The activity is done by a group that meets regularly. It is a ______.",o:["club","coin","doll","glue"],a:0,why:"A club is an organised group of people with a shared interest."},
+      {q:"Choose the best word: My neighbour lives next door. He is my ______.",o:["neighbour","rider","collector","player"],a:0,why:"A neighbour is someone who lives near or next door to you."},
+      {q:"Choose the best word: I make small toy cars from different materials. I ______.",o:["make models","do judo","ride a horse","go jogging"],a:0,why:"Make models means create small representations of objects."}
+    ]}
+  ]
+,
+  2:[
+    {title:"Task 1 – Match the adjectives to their meanings",questions:[
+      {q:"Which adjective means “not bright or not having much light”?",o:["healthy","active","dim","tidy"],a:2,why:"Dim means not bright or not having much light."},
+      {q:"Which adjective means “needing to rest or sleep”?",o:["tired","fit","dirty","active"],a:0,why:"Tired means needing rest or sleep."},
+      {q:"Which adjective means “marked with dirt, mud, etc.”?",o:["tidy","dirty","healthy","dim"],a:1,why:"Dirty means not clean; marked with dirt."},
+      {q:"Which adjective means “having good health and not likely to become ill”?",o:["fit","healthy","tired","chapped"],a:1,why:"Healthy means having good health."},
+      {q:"Which adjective describes skin or lips that are rough, dry and painful?",o:["active","tidy","chapped","dim"],a:2,why:"Chapped describes skin or lips made rough and sore by dryness or cold."},
+      {q:"Which adjective means “healthy and strong because of regular exercise”?",o:["fit","tired","dirty","dim"],a:0,why:"Fit means healthy and strong, especially through exercise."},
+      {q:"Which adjective means “busy doing things, especially physical activities”?",o:["tidy","active","chapped","tired"],a:1,why:"Active means doing many things or taking part in physical activity."},
+      {q:"Which adjective means “arranged neatly and in order”?",o:["dim","healthy","tidy","dirty"],a:2,why:"Tidy means neat and well organised."}
+    ]},
+    {title:"Task 2 – Choose the correct word",questions:[
+      {q:"Your eyes look very ______. Let them rest and watch less TV.",o:["tired","dim","active","tidy"],a:0,why:"Tired describes eyes that need rest."},
+      {q:"If you want to be ______, eat more healthy food.",o:["active","healthy","dirty","chapped"],a:1,why:"Healthy means having good health."},
+      {q:"You can prevent ______ lips by drinking plenty of water.",o:["fresh","chapped","fit","dim"],a:1,why:"Chapped lips are dry, rough and painful."},
+      {q:"He tries to keep ______ by swimming every morning.",o:["fat","fit","tired","dirty"],a:1,why:"Keep fit means stay healthy and strong."},
+      {q:"Sunbathe less to ______ getting sunburnt.",o:["avoid","affect","cause","provide"],a:0,why:"Avoid means prevent something from happening."},
+      {q:"The best way to ______ weight is to eat less and exercise more.",o:["put on","lose","gain","take"],a:1,why:"Lose weight means become lighter."},
+      {q:"If you want to lose weight, aim to eat less and be more ______.",o:["dirty","active","dim","tired"],a:1,why:"Being active helps you use energy and stay healthy."},
+      {q:"Reading in ______ light can make your eyes tired faster.",o:["soft","dim","active","tidy"],a:1,why:"Dim light is not bright enough."},
+      {q:"Stay ______ and do more physical activities.",o:["indoors","outdoors","tidy","chapped"],a:1,why:"Outdoor activities help people move and exercise."},
+      {q:"Cellphone usage can ______ children's mental health.",o:["avoid","affect","fit","lose"],a:1,why:"Affect means have an influence on something."}
+    ]},
+    {title:"Task 3 – Complete the sentences in context",questions:[
+      {q:"Eating fruits and vegetables provides you ______ nutrients.",o:["with","for","of","in"],a:0,why:"The correct collocation is provide somebody with something."},
+      {q:"If you want to ______ weight, follow a balanced diet and exercise.",o:["lose","gain","put on","take"],a:0,why:"Lose weight means reduce your body weight."},
+      {q:"Junk foods are high in ______ and sugar.",o:["vitamin","protein","fat","water"],a:2,why:"Junk foods are often high in fat and sugar."},
+      {q:"He looks so ______. He can't keep his eyes open.",o:["happy","tired","healthy","fit"],a:1,why:"Tired describes someone who needs sleep or rest."},
+      {q:"Which word best completes the sentence? “You should do exercise to keep ______.”",o:["fit","dim","dirty","chapped"],a:0,why:"Keep fit is the natural phrase meaning stay healthy and strong."}
+    ]}
+  ]
+};
+
 const practiceQuestions={
   1:[
     {q:"They spend 1 hour _______ the Internet.",o:["surf","to surf","surfed","surfing"],a:3,why:"Sau spend + khoảng thời gian, dùng V-ing: spend time doing something."},
@@ -649,21 +718,21 @@ function closePanel(){
 
 
 const learningCategories=[
-  {id:"vocabulary",icon:"🃏",title:"Vocabulary – Flashcards",desc:"Học từ vựng bằng thẻ lật, có phiên âm, nghĩa và nút nghe.",ready:u=>!!(vocabularyData[u]||[]).length,button:"Học từ"},
-  {id:"grammar",icon:"📘",title:"Grammar Exercises",desc:"Chọn từng dạng bài ngữ pháp; không hiển thị phần lý thuyết.",ready:u=>!!(grammarExerciseSets[u]||[]).length,button:"Làm bài"},
-  {id:"pronunciation",icon:"🔊",title:"Pronunciation",desc:"Luyện âm, nghe mẫu và làm bài nhận diện âm.",ready:u=>!!pronunciationUnits[u],button:"Luyện phát âm"},
-  {id:"communication",icon:"💬",title:"Communication",desc:"Hội thoại, chọn đáp lời và sắp xếp đoạn hội thoại.",ready:u=>u===1,button:"Luyện giao tiếp"},
-  {id:"listening",icon:"🎧",title:"Listening",desc:"Nghe audio của Unit, làm câu hỏi nghe và tự chấm điểm.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Luyện nghe"},
-  {id:"reading",icon:"📖",title:"Reading",desc:"Đọc biển báo, điền từ, đọc hiểu và trả lời câu hỏi.",ready:u=>u===1,button:"Luyện đọc"},
-  {id:"writing",icon:"✍️",title:"Writing",desc:"Sắp xếp từ, viết câu, đặt câu hỏi và viết lại câu.",ready:u=>u===1,button:"Luyện viết"},
-  {id:"practice",icon:"🧩",title:"Mixed Practice",desc:"Chọn bài luyện theo kỹ năng và dạng bài, không chỉ một bài 10 câu.",ready:u=>u===1,button:"Chọn bài luyện"},
-  {id:"test",icon:"🏆",title:"Unit Test",desc:"Bài kiểm tra tổng hợp theo cấu trúc của từng Unit.",ready:u=>false,button:"Chưa mở"}
+  {id:"vocabulary",icon:"🃏",title:"Vocabulary – Flashcards",desc:"Học từ vựng bằng thẻ lật, có phiên âm, nghĩa và nút nghe.",ready:u=>!!(vocabularyData[u]||[]).length,button:"Study Flashcards"},
+  {id:"grammar",icon:"📘",title:"Grammar Exercises",desc:"Chọn từng dạng bài ngữ pháp; không hiển thị phần lý thuyết.",ready:u=>!!(grammarExerciseSets[u]||[]).length,button:"Start Grammar Practice"},
+  {id:"pronunciation",icon:"🔊",title:"Pronunciation",desc:"Luyện âm, nghe mẫu và làm bài nhận diện âm.",ready:u=>!!pronunciationUnits[u],button:"Practise Pronunciation"},
+  {id:"communication",icon:"💬",title:"Communication",desc:"Hội thoại, chọn đáp lời và sắp xếp đoạn hội thoại.",ready:u=>u===1,button:"Practise Communication"},
+  {id:"listening",icon:"🎧",title:"Listening",desc:"Nghe audio của Unit, làm câu hỏi nghe và tự chấm điểm.",ready:u=>!!(officialListeningAudio[u]||[]).length,button:"Start Listening"},
+  {id:"reading",icon:"📖",title:"Reading",desc:"Đọc biển báo, điền từ, đọc hiểu và trả lời câu hỏi.",ready:u=>u===1,button:"Start Reading"},
+  {id:"writing",icon:"✍️",title:"Writing",desc:"Sắp xếp từ, viết câu, đặt câu hỏi và viết lại câu.",ready:u=>u===1,button:"Start Writing"},
+  {id:"practice",icon:"🧩",title:"Unit Test",desc:"Take a mixed test covering vocabulary, pronunciation and language use.",ready:u=>u===1||u===2,button:"Start Unit Test"},
+  {id:"test",icon:"🏆",title:"Unit Test",desc:"Bài kiểm tra tổng hợp theo cấu trúc của từng Unit.",ready:u=>false,button:"Coming Soon"}
 ];
 function renderLearningHub(){
   const content=document.getElementById("sectionContent");
   document.getElementById("lessonTabs").classList.add("hidden");
   content.innerHTML=`
-    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Chọn nội dung tự học</h3><p>Học sinh tự chọn kỹ năng cần luyện. Mỗi mục được chia thành các bài nhỏ, có hướng dẫn làm và kiểm tra kết quả.</p></div></div>
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Choose a learning section</h3><p>Choose a skill to practise. Each section contains tasks with clear instructions and feedback.</p></div></div>
     <div class="learning-hub">${learningCategories.map(c=>{
       const ready=c.ready(currentUnit);
       return `<article class="learning-card ${ready?"ready":"pending"}">
@@ -684,7 +753,7 @@ function openLearningCategory(id){
   else if(id==="listening")renderSourceCategory(content,"listening");
   else if(id==="reading")renderSourceCategory(content,"reading");
   else if(id==="writing")renderSourceCategory(content,"writing");
-  else if(id==="practice")renderPracticeHub(content);
+  else if(id==="practice")renderUnitTest(content);
   else if(id==="test")renderPlaceholder(content,"Unit Test","Bài kiểm tra sẽ được mở khi ngân hàng câu hỏi và đáp án chính thức được đối chiếu.");
 }
 
@@ -754,7 +823,32 @@ const supplementaryExercises={
   {title:"Task 3 – Rewrite the sentences",kind:"writing",items:[
    ["I like reading books.","I enjoy reading books."],
    ["My hobby is making paper flowers.","I like making paper flowers."],
-   ["It takes me 30 minutes to cycle to the park.","I spend 30 minutes cycling to the park."]
+   ["It takes me 30 minutes to cycle to the park.","I spend 30 minutes cycling to the park."],
+   ["She likes collecting stamps.","She enjoys collecting stamps."],
+   ["My favourite hobby is taking photos.","I like taking photos."],
+   ["He spends two hours making models.","It takes him two hours to make models."],
+   ["I think gardening is interesting.","I find gardening interesting."],
+   ["They are interested in playing chess.","They enjoy playing chess."]
+  ]},
+  {title:"Task 4 – Make questions",kind:"writing",items:[
+   ["you / enjoy / reading comics?","Do you enjoy reading comics?"],
+   ["how often / your brother / play badminton?","How often does your brother play badminton?"],
+   ["what / she / do / in her free time?","What does she do in her free time?"],
+   ["your friends / like / making models?","Do your friends like making models?"],
+   ["when / you / start / this hobby?","When did you start this hobby?"],
+   ["how many / stamps / he / have?","How many stamps does he have?"],
+   ["who / you / go cycling / with?","Who do you go cycling with?"],
+   ["why / they / enjoy / gardening?","Why do they enjoy gardening?"]
+  ]},
+  {title:"Task 5 – Write sentences from prompts",kind:"writing",items:[
+   ["My sister / be interested in / take photos.","My sister is interested in taking photos."],
+   ["We / spend / an hour / play chess / every weekend.","We spend an hour playing chess every weekend."],
+   ["He / not like / collect / old coins.","He does not like collecting old coins."],
+   ["They / find / make models / exciting.","They find making models exciting."],
+   ["I / start / learn / the guitar / last year.","I started learning the guitar last year."],
+   ["Lan / usually / go jogging / before school.","Lan usually goes jogging before school."],
+   ["My friends / enjoy / do judo / together.","My friends enjoy doing judo together."],
+   ["What / be / your favourite hobby?","What is your favourite hobby?"]
   ]}
  ]
 };
@@ -829,7 +923,7 @@ function renderOfficialListening(el){
     <div class="subpage-head">
       <div><span class="tag">UNIT ${currentUnit} · LISTENING</span><h3>Listening practice – Unit ${currentUnit}</h3>
       <p>Choose a task, listen carefully, and answer the questions.</p></div>
-      <button class="subpage-back" onclick="renderLearningHub()">← Back to unit</button>
+      <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button>
     </div>
     <div class="listening-instructions"><strong>How to use:</strong> 1. Click Play to listen. 2. Read the questions. 3. Choose your answers. 4. Click Check answers when you finish.</div>
     ${tracks.length?tracks.map((t,i)=>`
@@ -900,7 +994,7 @@ function openSupplementaryExercise(category,index){
  const set=supplementaryExercises[category][index],el=document.getElementById("sectionContent");
  if(set.kind==="writing"){renderWritingSet(el,set);return;}
  if(set.kind==="listening"){
-  el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'listening')">← Back to task list nghe</button>
+  el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'listening')">← Back to Listening</button>
   <h3>${set.title}</h3><p>Nghe ít nhất hai lần trước khi trả lời.</p>
   <button class="action green" onclick="speakPronunciation(${JSON.stringify(set.script).replace(/</g,"\\u003c")},'en-GB',0.88)">🔊 Phát bài nghe</button>
   <button class="action" onclick="document.getElementById('listenScript').hidden=false">Hiện lời thoại (sau khi làm)</button>
@@ -908,14 +1002,42 @@ function openSupplementaryExercise(category,index){
   startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài nghe bổ trợ – Unit 1.");
   return;
  }
- el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'${category}')">← Back to task list</button>
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'${category}')">← Back to Tasks</button>
  <h3>${set.title}</h3>${set.passage?`<div class="quiz-question">${set.passage}</div>`:""}<div id="suppQuiz"></div>`;
  startQuiz(document.getElementById("suppQuiz"),set.questions,set.title,"Bài luyện bổ trợ – Unit 1.");
 }
 function renderWritingSet(el,set){
- el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to task list</button>
+ el.innerHTML=`<button class="action review-back" onclick="renderSourceCategory(document.getElementById('sectionContent'),'writing')">← Back to Tasks</button>
  <h3>${set.title}</h3><span class="self-check-label">SELF-CHECK · NO AUTOMATIC SCORE</span><p>Write your answers in your notebook. Then click “Show Suggested Answer” and compare your work with the model answer. Correct your work if needed.</p>
- ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><label class="writing-entry-label" for="writing-${i}">Your answer:</label><textarea id="writing-${i}" class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Đáp án gợi ý:</strong> ${x[1]}</div></div></div>`).join("")}`;
+ ${set.items.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><label class="writing-entry-label" for="writing-${i}">Your answer:</label><textarea id="writing-${i}" class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><div style="margin-top:10px"><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div></div>`).join("")}`;
+}
+
+
+const unitTestQuestions={
+  1:(practiceQuestions[1]||[]).slice(0,20).map(q=>({q:q.q,o:q.o,a:q.a,why:q.why})),
+  2:[
+    {q:"Choose the word whose underlined part is pronounced differently: myth, cycling, itchy, allergy. Which word has a different vowel sound in the underlined part?",o:["myth","cycling","itchy","allergy"],a:1,why:"The underlined y in cycling is pronounced /aɪ/, unlike the short /ɪ/ sound in the other words."},
+    {q:"Choose the word whose underlined part is pronounced differently: headache, spread, health, weak.",o:["headache","spread","health","weak"],a:3,why:"Weak has the /iː/ sound; the others have /e/."},
+    {q:"Choose the word whose underlined part is pronounced differently: fat, leaf, of, safe.",o:["fat","leaf","of","safe"],a:2,why:"Of has the vowel sound /ɒ/ or /əv/ depending on accent; the other underlined vowel sounds differ. Check the target sound in the worksheet."},
+    {q:"Choose the word whose underlined part is pronounced differently: flu, sunburn, junk, much.",o:["flu","sunburn","junk","much"],a:0,why:"Flu has /uː/; the other words contain /ʌ/."},
+    {q:"Choose the word whose underlined part is pronounced differently: wash, wear, wake, wrap.",o:["wash","wear","wake","wrap"],a:1,why:"Wear begins with /w/ but its vowel is /eə/; the other choices have different /w/ plus vowel patterns."},
+    {q:"Choose the odd one out.",o:["running","coughing","cycling","swimming"],a:1,why:"Coughing is a symptom; the others are physical activities."},
+    {q:"Choose the odd one out.",o:["vegetables","fish","fried chicken","fruits"],a:2,why:"Fried chicken is not usually grouped with healthy basic foods in this set."},
+    {q:"Choose the odd one out.",o:["cold","cough","stuffy nose","sunburn"],a:3,why:"Sunburn is caused by too much sun exposure; the others are common illness symptoms."},
+    {q:"Choose the odd one out.",o:["tofu","milk","fruit juice","soda"],a:3,why:"Soda is a sugary soft drink; the others can be part of a healthy diet."},
+    {q:"Choose the odd one out.",o:["fever","health","obesity","headache"],a:1,why:"Health is a general state of well-being; the others name conditions or symptoms."},
+    {q:"Eating fruits and vegetables provides you ______ nutrients.",o:["with","for","of","in"],a:0,why:"The correct structure is provide somebody with something."},
+    {q:"If you want to ______ weight, you should follow a low-carb diet.",o:["lose","gain","put on","take"],a:0,why:"Lose weight means reduce your body weight."},
+    {q:"Junk foods are high in ______ and sugar, which can lead to obesity.",o:["vitamin","protein","fat","salt"],a:2,why:"Junk foods are often high in fat and sugar."},
+    {q:"He looks so ______. He can't keep his eyes open!",o:["happy","tired","healthy","fit"],a:1,why:"Tired means needing rest or sleep."},
+    {q:"Your eyes look very ______. Let your eyes rest and watch less TV.",o:["tired","dim","active","tidy"],a:0,why:"Tired describes eyes that need rest."}
+  ]
+};
+function renderUnitTest(el){
+ const questions=unitTestQuestions[currentUnit]||[];
+ el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>Choose the best answer for each question. Your score and answer review will appear when you finish.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+ <div class="notice">Test format: pronunciation, odd one out and multiple-choice vocabulary in context. Each test starts from Question 1.</div>
+ <button class="action green" onclick="startQuiz(document.getElementById('unitTestQuiz'),unitTestQuestions[currentUnit],'Unit ${currentUnit} Test','Choose the best answer for each question.')">Start Test</button><div id="unitTestQuiz"></div>`;
 }
 
 function renderPracticeHub(el){
@@ -927,8 +1049,8 @@ function renderPracticeHub(el){
     ["🎧","Listening","Bài nghe theo audio và câu hỏi tương ứng.",()=>openLearningCategory("listening"),true],
     ["🔤","Vocabulary","Luyện từ vựng theo flashcard và ngữ cảnh.",()=>openLearningCategory("vocabulary"),true]
   ];
-  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Chọn dạng bài luyện tập – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to unit</button></div>
-  <div class="learning-hub">${cats.map(c=>`<article class="learning-card ready"><div class="lc-icon">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><button onclick="openLearningCategory('${c[1].toLowerCase()}')">Chọn nhóm bài →</button></article>`).join("")}</div>`;
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">PRACTICE</span><h3>Choose a practice section – Unit ${currentUnit}</h3><p>Mỗi nhóm gồm nhiều bài nhỏ, học sinh chọn nội dung muốn luyện.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+  <div class="learning-hub">${cats.map(c=>`<article class="learning-card ready"><div class="lc-icon">${c[0]}</div><h4>${c[1]}</h4><p>${c[2]}</p><button onclick="openLearningCategory('${c[1].toLowerCase()}')">Choose section →</button></article>`).join("")}</div>`;
 }
 
 function showSection(section,button){openLearningCategory(section);}
@@ -1037,7 +1159,7 @@ function renderPronunciationQuiz(el,questions){
         </div>
         <p><strong>${q.q}</strong></p>
         ${q.opts.map((o,i)=>`<label class="quiz-option"><input type="radio" name="pronAnswer" value="${i}" ${answers[index]===i?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join("")}
-        ${checked?`<div class="feedback">${answers[index]===q.a?"✓ Chính xác!":"✗ Chưa đúng."}<p><strong>Đáp án:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`:""}
+        ${checked?`<div class="feedback">${answers[index]===q.a?"✓ Chính xác!":"✗ Chưa đúng."}<p><strong>Correct answer:</strong> ${q.opts[q.a]}</p><p>${q.why}</p></div>`:""}
       </div>
       <div class="quiz-actions">
         <button class="action" id="pronPrev" ${index===0?"disabled":""}>← Trước</button>
@@ -1046,7 +1168,7 @@ function renderPronunciationQuiz(el,questions){
       <div class="small-muted">Đã trả lời: ${Object.keys(answers).length}/${questions.length}</div>`;
     el.querySelectorAll('input[name="pronAnswer"]').forEach(x=>x.addEventListener("change",e=>answers[index]=Number(e.target.value)));
     const prev=el.querySelector("#pronPrev");if(prev)prev.onclick=()=>{index--;checked=false;draw();};
-    const check=el.querySelector("#pronCheck");if(check)check.onclick=()=>{if(answers[index]===undefined){alert("Hãy chọn một đáp án.");return;}checked=true;draw();};
+    const check=el.querySelector("#pronCheck");if(check)check.onclick=()=>{if(answers[index]===undefined){alert("Please choose an answer.");return;}checked=true;draw();};
     const next=el.querySelector("#pronNext");if(next)next.onclick=()=>{
       if(index<questions.length-1){index++;checked=false;draw();}
       else{
@@ -1074,13 +1196,16 @@ function renderPlaceholder(el,title,description){
 function renderVocabulary(el){
   unitCards=vocabularyData[currentUnit]||[];
   flashIndex=0; flipped=false;
+  const sets=vocabularyPracticeSets[currentUnit]||[];
   if(!unitCards.length){
-    el.innerHTML=`<h3>📚 Vocabulary – Unit ${currentUnit}</h3><div class="notice">Flashcards của Unit ${currentUnit} sẽ được bổ sung theo tài liệu nguồn.</div>`;
+    el.innerHTML=`<div class="subpage-head"><div><h3>Vocabulary – Unit ${currentUnit}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div><div class="notice">Vocabulary content for Unit ${currentUnit} will be added after checking the source materials.</div>`;
     return;
   }
   el.innerHTML=`
+    <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Vocabulary – Unit ${currentUnit}</h3><p>Study the words with flashcards, then practise them in sentences.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
+    <section class="content-card">
     <h3>🃏 Vocabulary Flashcards – Unit ${currentUnit}</h3>
-    <p>Nhìn từ tiếng Anh, nghe cách phát âm, tự nhớ nghĩa rồi chạm thẻ để lật đáp án.</p>
+    <p>Look at the English word, listen to its pronunciation, remember the meaning, then flip the card.</p>
     <div class="counter" id="flashCounter"></div>
     <div class="progress"><div id="flashProgress"></div></div>
     <div class="flashcard" onclick="flipCard()"><div class="flash-inner" id="flashInner">
@@ -1088,18 +1213,30 @@ function renderVocabulary(el){
       <div class="flash-face flash-back" id="flashBack"></div>
     </div></div>
     <div class="flash-audio-row">
-      <button class="action audio-button" onclick="speakCurrentWord(event)">🔊 Nghe phát âm</button>
-      <button class="action" onclick="flipCard(event)">↻ Lật thẻ</button>
+      <button class="action audio-button" onclick="speakCurrentWord(event)">🔊 Listen</button>
+      <button class="action" onclick="flipCard(event)">↻ Flip the card</button>
     </div>
     <div class="flash-controls">
-      <button class="action" onclick="previousCard(event)">← Trước</button>
-      <button class="action green" onclick="markKnown(event)">✓ Đã nhớ</button>
-      <button class="action orange" onclick="markUnknown(event)">× Chưa nhớ</button>
-      <button class="action" onclick="nextCard(event)">Tiếp →</button>
+      <button class="action" onclick="previousCard(event)">← Previous</button>
+      <button class="action green" onclick="markKnown(event)">✓ I know it</button>
+      <button class="action orange" onclick="markUnknown(event)">× Need practice</button>
+      <button class="action" onclick="nextCard(event)">Next →</button>
     </div>
     <div class="counter" id="knownCounter"></div>
-    <p class="small-muted">Mẹo học: nghe – đọc theo – đoán nghĩa – lật thẻ – tự đánh giá.</p>`;
+    </section>
+    <section class="content-card" style="margin-top:20px">
+      <h3>📝 Vocabulary Exercises – Unit ${currentUnit}</h3>
+      <p>Read each sentence and choose the word or phrase that completes it correctly. Each task starts from Question 1. Check your score after submitting.</p>
+      ${sets.length?`<div class="exercise-list">${sets.map((set,i)=>`<article class="exercise-item"><div class="ex-icon">🔤</div><div class="ex-body"><span class="status-ready">Multiple choice</span><h4>${set.title}</h4><p>${set.questions.length} questions · Sentence completion</p></div><button onclick="openVocabularyTask(${i})">Start task →</button></article>`).join("")}</div>`:`<div class="notice">Vocabulary exercises for this Unit will be added after checking the source materials.</div>`}
+    </section>`;
   updateCard();
+}
+function openVocabularyTask(index){
+  const set=(vocabularyPracticeSets[currentUnit]||[])[index];
+  if(!set)return;
+  const el=document.getElementById("sectionContent");
+  el.innerHTML=`<div class="subpage-head"><div><span class="tag">VOCABULARY PRACTICE</span><h3>${set.title}</h3><p>Read each sentence and choose the best answer.</p></div><button class="subpage-back" onclick="renderVocabulary(document.getElementById('sectionContent'))">← Back to Vocabulary</button></div><div id="vocabularyQuiz"></div>`;
+  startQuiz(document.getElementById("vocabularyQuiz"),set.questions,set.title,"Choose the correct word or phrase to complete each sentence.");
 }
 
 function updateCard(){
@@ -1234,9 +1371,9 @@ if(grammarExerciseSets[1] && grammarExerciseSets[1].length===4){
 function renderGrammar(el){
   const sets=grammarExerciseSets[currentUnit]||[];
   el.innerHTML=`
-    <div class="subpage-head"><div><span class="tag">GRAMMAR PRACTICE</span><h3>📘 Bài tập ngữ pháp – Unit ${currentUnit}</h3>
+    <div class="subpage-head"><div><span class="tag">GRAMMAR PRACTICE</span><h3>📘 Grammar Exercises – Unit ${currentUnit}</h3>
     <p>Chỉ hiển thị bài tập. Choose a task, answer the questions, and check your answers.</p></div>
-    <button class="subpage-back" onclick="renderLearningHub()">← Back to unit</button></div>
+    <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     ${sets.length?`<div class="exercise-list">${sets.map((x,i)=>`
       <article class="exercise-item"><div class="ex-icon">✍️</div><div class="ex-body"><span class="status-ready">Có bài tập</span><h4>${x.title}</h4><p>${x.desc}</p></div><button onclick="startGrammarSet(${i})">Start task →</button></article>`).join("")}</div>`
       :`<div class="notice">Bài tập Grammar của Unit ${currentUnit} đang được chuẩn hóa từ SHS, SBT và tài liệu giáo viên. Chưa mở bài khi chưa kiểm tra đủ đáp án.</div>`}`;
@@ -1252,12 +1389,12 @@ function renderGrammarQuestion(){
   const isMC=s.set.type==="mc",answer=s.answers[s.index],checked=s.checked[s.index];
   el.innerHTML=`
     <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit} · GRAMMAR</span><h3>${s.set.title}</h3><p>${s.set.desc}</p></div>
-    <button class="subpage-back" onclick="renderGrammar(document.getElementById('sectionContent'))">← Back to task list</button></div>
+    <button class="subpage-back" onclick="renderGrammar(document.getElementById('sectionContent'))">← Back to Tasks</button></div>
     <div class="quiz-top"><strong>Question ${s.index+1} of ${s.set.questions.length}</strong><span>${Object.keys(s.answers).length} câu đã làm</span></div>
     <div class="progress"><div style="width:${Object.keys(s.answers).length/s.set.questions.length*100}%"></div></div>
     <div class="quiz-question"><strong>${s.index+1}. ${q[0]}</strong>
     ${isMC?q[1].map((o,j)=>`<label class="quiz-option"><input type="radio" name="gans" value="${j}" ${answer===j?"checked":""} ${checked?"disabled":""}><span>${String.fromCharCode(65+j)}. ${o}</span></label>`).join(""):`<input class="answer-input" id="grammarTextAnswer" value="${answer||""}" placeholder="Nhập câu trả lời..." ${checked?"disabled":""}>`}
-    ${checked?`<div class="feedback">${grammarAnswerCorrect(s,s.index)?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Đáp án:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`:""}</div>
+    ${checked?`<div class="feedback">${grammarAnswerCorrect(s,s.index)?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Correct answer:</strong> ${s.set.type==="mc"?q[1][q[2]]:q[1]}</p></div>`:""}</div>
     <div class="quiz-actions">
       <button class="action" onclick="grammarMove(-1)" ${s.index===0?"disabled":""}>← Previous</button>
       ${!checked?`<button class="action green" onclick="checkGrammarAnswer()">Check answer</button>`:`<button class="action green" onclick="grammarMove(1)">${s.index===s.set.questions.length-1?"View results":"Next →"}</button>`}
@@ -1276,8 +1413,8 @@ function checkGrammarAnswer(){
   if(s.set.type==="text"){
     const input=document.getElementById("grammarTextAnswer");
     s.answers[s.index]=input.value;
-    if(!input.value.trim()){alert("Hãy nhập câu trả lời trước khi kiểm tra.");return;}
-  }else if(s.answers[s.index]===undefined){alert("Hãy chọn một đáp án.");return;}
+    if(!input.value.trim()){alert("Please enter your answer before checking.");return;}
+  }else if(s.answers[s.index]===undefined){alert("Please choose an answer.");return;}
   s.checked[s.index]=true;renderGrammarQuestion();
 }
 function grammarMove(dir){
@@ -1309,11 +1446,11 @@ function renderQuiz(el){
     <div class="quiz-question"><strong>${s.index+1}. ${q.q}</strong>
       ${q.o.map((o,i)=>`<label class="quiz-option ${s.submitted?(i===q.a?"correct":(s.answers[s.index]===i?"incorrect":"")):""}"><input type="radio" name="quizAnswer" value="${i}" ${s.answers[s.index]===i?"checked":""} ${s.submitted?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join("")}
     </div>
-    ${s.submitted?`<div class="feedback ${s.answers[s.index]===q.a?"correct":"incorrect"}">${s.answers[s.index]===q.a?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Đáp án:</strong> ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</p><p>${q.why}</p></div>`:""}
+    ${s.submitted?`<div class="feedback ${s.answers[s.index]===q.a?"correct":"incorrect"}">${s.answers[s.index]===q.a?"✓ Chính xác!":"✗ Chưa chính xác."}<p><strong>Correct answer:</strong> ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</p><p>${q.why}</p></div>`:""}
     <div class="quiz-actions">
       <button class="action" onclick="quizPrevious()" ${s.index===0?"disabled":""}>← Previous</button>
       <button class="action" onclick="quizNext()" ${s.index===s.questions.length-1?"disabled":""}>Next →</button>
-      ${!s.submitted?`<button class="action green" onclick="submitQuiz()">Nộp bài</button>`:`<button class="action green" onclick="showQuizResult()">View results</button>`}
+      ${!s.submitted?`<button class="action green" onclick="submitQuiz()">Submit answers</button>`:`<button class="action green" onclick="showQuizResult()">View results</button>`}
     </div>
     ${s.result!==undefined?`<div class="quiz-actions"><button class="action green" onclick="restartQuiz()">Try again</button></div>`:""}
   `;
@@ -1323,7 +1460,7 @@ function quizPrevious(){if(quizState.index>0){quizState.index--;renderQuiz(docum
 function quizNext(){if(quizState.index<quizState.questions.length-1){quizState.index++;renderQuiz(document.getElementById("sectionContent"));}}
 function submitQuiz(){
   if(Object.keys(quizState.answers).length!==quizState.questions.length){
-    alert("Bạn hãy trả lời đủ tất cả câu hỏi trước khi nộp bài.");return;
+    alert("Please answer all questions before submitting.");return;
   }
   quizState.submitted=true;renderQuiz(document.getElementById("sectionContent"));
 }
