@@ -447,6 +447,10 @@ footer{
 .test-section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
 .test-section h4{margin-top:0}
 
+
+.test-part-heading{margin:18px 0 14px;padding:16px 18px;border:1px solid #c9d9ef;border-left:5px solid #3267a8;border-radius:12px;background:#f2f6fc}
+.test-part-heading h3{margin:7px 0 4px;color:#1e477d;font-size:20px}
+.test-part-heading p{margin:0;color:#52657d;font-size:14px}
 </style>
 </head>
 <body>
@@ -1075,13 +1079,21 @@ const unitTestQuestions={
 };
 function buildIntegratedUnitTest(unit){
  const all=[];
- const add=(label,items)=>items.forEach(q=>all.push({...q,q:`[${label}] ${q.q}`}));
- // Existing Unit Test items form the base; add the actual available skill banks without duplicating identical questions.
- add("Mixed language use",unitTestQuestions[unit]||[]);
+ const add=(part,items,sourceKey=part)=>items.forEach(q=>all.push({...q,part,sourceKey}));
+ // Arrange the integrated test into clear skill-based parts.
+ // Existing Unit Test questions are classified by their source structure, not rewritten.
+ if(unit===2){
+   const base=unitTestQuestions[unit]||[];
+   add("Pronunciation",base.slice(0,5),"Mixed language use");
+   add("Vocabulary",base.slice(5,10),"Mixed language use");
+   add("Grammar",base.slice(10),"Mixed language use");
+ }else{
+   add("Grammar",unitTestQuestions[unit]||[],"Mixed language use");
+ }
  (vocabularyPracticeSets[unit]||[]).forEach(set=>add("Vocabulary",set.questions||[]));
- add("Grammar",(practiceQuestions[unit]||[]));
  const pron=pronunciationUnits[unit];
  if(pron)add("Pronunciation",(pron.practice||[]).map(q=>({q:q.q,o:q.opts,a:q.a,why:q.why})));
+ add("Grammar",(practiceQuestions[unit]||[]));
  if(unit===1){
    (supplementaryExercises.communication||[]).forEach(set=>add("Communication",set.questions||[]));
    (supplementaryExercises.reading||[]).forEach(set=>add("Reading",set.questions||[]));
@@ -1092,23 +1104,27 @@ function buildIntegratedUnitTest(unit){
      else if(q&&q.o&&Number.isInteger(q.a))add("Grammar",[{q:q.q,o:q.o,a:q.a,why:q.why||"Review the grammar rule for this item."}]);
    });
  });
- // Keep one copy of each question text; retain the first sourced answer key.
+ // Remove exact duplicate prompts within the same skill part.
  const seen=new Set();
- return all.filter(q=>{
+ const filtered=all.filter(q=>{
    if(!q||!Array.isArray(q.o)||!Number.isInteger(q.a)||!q.q)return false;
-   const key=q.q.toLowerCase().replace(/\s+/g," ").trim();
+   const key=q.sourceKey+"|"+q.q.toLowerCase().replace(/\s+/g," ").trim();
    if(seen.has(key))return false;seen.add(key);return true;
  });
+ const order={Vocabulary:0,Pronunciation:1,Grammar:2,Communication:3,Reading:4};
+ return filtered.map((q,i)=>({...q,_order:order[q.part]??99,_sourceOrder:i}))
+   .sort((a,b)=>a._order-b._order||a._sourceOrder-b._sourceOrder)
+   .map(({_order,_sourceOrder,sourceKey,...q})=>q);
 }
 function renderUnitTest(el){
  const questions=buildIntegratedUnitTest(currentUnit);
  const writingSets=(supplementaryExercises.writing||[]);
  const writingItems=writingSets.flatMap(set=>set.items||[]).slice(0,8);
  el.innerHTML=`<div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>Unit ${currentUnit} Test</h3><p>An integrated test covering the available skills in this Unit. The score for auto-marked questions appears at the top of the results.</p></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
- <div class="notice"><strong>Test sections:</strong> Vocabulary · Pronunciation · Grammar · Communication · Reading. Writing is a self-check section and is not included in the automatic score.</div>
- <div class="test-section"><h4>Part A – Multiple-choice questions (${questions.length} questions)</h4><p>Choose the best answer. Answer all questions, then submit to see your score and answer review.</p>
+ <div class="notice"><strong>Test structure:</strong> Part A – Vocabulary · Part B – Pronunciation · Part C – Grammar · Part D – Communication · Part E – Reading · Part F – Writing (self-check). Writing is a self-check section and is not included in the automatic score.</div>
+ <div class="test-section"><h4>Integrated multiple-choice test (${questions.length} questions)</h4><p>The questions are arranged by skill. A new Part heading appears when you move to the next skill. Answer all questions, then submit to see your score and answer review.</p>
  <button class="action green" onclick="startQuiz(document.getElementById('unitTestQuiz'),buildIntegratedUnitTest(currentUnit),'Unit ${currentUnit} Test','Choose the best answer for each question.')">Start / Restart Test</button><div id="unitTestQuiz"></div></div>
- ${writingItems.length?`<div class="test-section"><h4>Part B – Writing (Self-check)</h4><p>Write your answers, then reveal the suggested answers and compare your work. This part is not automatically scored.</p>${writingItems.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><textarea class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div>`).join("")}</div>`:""}
+ ${writingItems.length?`<div class="test-section"><h4>Part F – Writing (Self-check)</h4><p>Write your answers, then reveal the suggested answers and compare your work. This part is not automatically scored.</p>${writingItems.map((x,i)=>`<div class="quiz-question"><strong>${i+1}. ${x[0]}</strong><textarea class="writing-answer" rows="2" placeholder="Write your answer here..."></textarea><button class="action" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Show Suggested Answer</button><div class="suggested-answer" hidden><strong>Suggested answer:</strong> ${x[1]}</div></div>`).join("")}</div>`:""}
  <button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button>`;
 }
 
@@ -1513,7 +1529,8 @@ function renderQuiz(el){
   el.innerHTML=`
     <div class="subpage-head"><div><span class="tag">UNIT ${currentUnit}</span><h3>${s.title}</h3></div><button class="subpage-back" onclick="renderLearningHub()">← Back to Unit</button></div>
     ${s.result!==undefined?`<div class="result-summary"><div><h3>Task result</h3><p><strong>${s.result} / ${s.questions.length}</strong> correct answers</p><p class="result-detail">${s.questions.length-s.result} incorrect · ${Math.round(s.result/s.questions.length*100)}% correct</p></div><div class="result-score">${(s.result/s.questions.length*10).toFixed(1)}<small>/ 10 points</small></div></div>`:""}
-    <div class="quiz-top"><div><span class="tag">${s.title}</span><h3>${s.title}</h3></div><strong>Question ${s.index+1}/${s.questions.length}</strong></div>
+    ${q.part!== (s.questions[s.index-1]||{}).part?`<div class="test-part-heading"><span class="tag">UNIT ${currentUnit} TEST</span><h3>Part ${({"Vocabulary":"A","Pronunciation":"B","Grammar":"C","Communication":"D","Reading":"E"}[q.part]||"") } – ${q.part}</h3><p>${s.questions.filter(x=>x.part===q.part).length} questions in this part</p></div>`:""}
+    <div class="quiz-top"><div><span class="tag">${q.part||s.title}</span><h3>${s.title}</h3></div><strong>Question ${s.index+1}/${s.questions.length}</strong></div>
     <p>${s.description}</p>
     <div class="progress"><div style="width:${answered/s.questions.length*100}%"></div></div>
     <div class="quiz-question"><strong>${s.index+1}. ${q.q}</strong>
