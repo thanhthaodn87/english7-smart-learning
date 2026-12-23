@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English 7 - Smart Learning</title>
+<style>
+:root{
+  --blue:#2457c5;
+  --navy:#172b4d;
+  --bg:#f4f7fc;
+  --muted:#64748b;
+  --line:#e5eaf2;
+  --white:#fff;
+  --green:#16865b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--navy);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+header{
+  background:white;
+  border-bottom:1px solid var(--line);
+  padding:16px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo{font-size:20px;font-weight:800;color:var(--blue)}
+.logo span{color:#f0a52b}
+nav{display:flex;gap:22px}
+nav a{text-decoration:none;color:#475569;font-size:14px}
+nav a:hover{color:var(--blue)}
+.hero{
+  max-width:1200px;
+  margin:26px auto;
+  padding:44px;
+  border-radius:22px;
+  background:linear-gradient(120deg,#173b85,#3979e5);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.hero h1{font-size:36px;line-height:1.2;margin:0 0 14px}
+.hero p{max-width:620px;line-height:1.7;color:#e5edff}
+.hero-icon{font-size:76px}
+.primary{
+  border:0;
+  background:white;
+  color:var(--blue);
+  padding:12px 19px;
+  border-radius:10px;
+  font-weight:700;
+}
+.container{max-width:1200px;margin:auto;padding:0 20px 50px}
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:30px 0 16px;
+}
+.section-title h2{font-size:22px;margin:0}
+.search{
+  width:100%;
+  padding:14px 16px;
+  border:1px solid #dce4ef;
+  border-radius:12px;
+  outline-color:var(--blue);
+  background:white;
+}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
+.filter{
+  border:1px solid var(--line);
+  background:white;
+  padding:10px 17px;
+  border-radius:22px;
+  color:#475569;
+}
+.filter.active{background:var(--blue);color:white;border-color:var(--blue)}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.card{
+  background:white;
+  border:1px solid var(--line);
+  padding:19px;
+  border-radius:16px;
+  transition:.2s;
+}
+.card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px #173b8510;
+}
+.card-icon{font-size:29px}
+.card h3{font-size:17px;margin:10px 0 6px}
+.card p{font-size:13px;color:var(--muted);line-height:1.5}
+.card button{
+  background:#edf3ff;
+  color:var(--blue);
+  border:0;
+  padding:10px 14px;
+  border-radius:9px;
+  font-weight:700;
+}
+.review-card{
+  background:linear-gradient(135deg,#eaf6ef,#f6fbf7);
+  border-color:#cce9d8;
+}
+.review-card h3{color:#176b47}
+.tag{
+  display:inline-block;
+  background:#eaf1ff;
+  color:var(--blue);
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+}
+.panel{
+  display:none;
+  margin-top:24px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:23px;
+}
+.panel.show{display:block}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.panel-head h2{margin:0}
+.back{
+  background:#f0f3f8;
+  border:0;
+  padding:10px 14px;
+  border-radius:9px;
+}
+.lesson-tabs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:17px 0;
+}
+.lesson-tab{
+  flex-shrink:0;
+  padding:10px 14px;
+  background:#f3f6fb;
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:#475569;
+}
+.lesson-tab.active{
+  background:var(--blue);
+  color:white;
+  border-color:var(--blue);
+}
+.content-box{
+  background:#fbfcff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px;
+  min-height:210px;
+}
+.content-box h3{margin-top:0}
+.flashcard{
+  max-width:500px;
+  margin:20px auto;
+  perspective:1000px;
+  cursor:pointer;
+}
+.flash-inner{
+  position:relative;
+  height:230px;
+  transform-style:preserve-3d;
+  transition:transform .55s;
+}
+.flash-inner.flipped{transform:rotateY(180deg)}
+.flash-face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  border-radius:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:22px;
+}
+.flash-front{background:#eaf1ff;color:#2457c5}
+.flash-back{
+  background:#e8f6ee;
+  color:#176b47;
+  transform:rotateY(180deg);
+}
+.flash-word{font-size:31px;font-weight:800;margin:10px}
+.flash-pron{color:#526780}
+.flash-hint{font-size:12px;margin-top:20px}
+.flash-controls{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+.action{
+  border:0;
+  border-radius:9px;
+  padding:10px 15px;
+  background:#edf3ff;
+  color:var(--blue);
+  font-weight:700;
+}
+.action.green{background:#e6f5ed;color:#16865b}
+.action.orange{background:#fff3df;color:#a46b13}
+.counter{text-align:center;color:var(--muted);font-size:13px}
+.progress{
+  height:7px;
+  background:#e9eef5;
+  border-radius:10px;
+  overflow:hidden;
+  margin:15px 0;
+}
+.progress div{height:100%;background:#2b9b69;width:0}
+.notice{
+  background:#fff8e9;
+  border:1px solid #f2e3bd;
+  color:#795b20;
+  padding:13px;
+  border-radius:11px;
+  font-size:13px;
+  line-height:1.6;
+  margin-top:15px;
+}
+.question{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:17px;
+  margin:12px 0;
+}
+.option{
+  display:block;
+  padding:10px;
+  margin-top:8px;
+  background:#f7f9fc;
+  border-radius:8px;
+  cursor:pointer;
+}
+.option input{margin-right:8px}
+.feedback{margin-top:12px;font-weight:700;font-size:14px}
+footer{
+  background:#172b4d;
+  color:#cbd5e1;
+  text-align:center;
+  padding:25px;
+  font-size:13px;
+}
+.hidden{display:none!important}
+@media(max-width:750px){
+  header{padding:14px 5%}
+  nav{display:none}
+  .hero{margin:15px;padding:27px}
+  .hero h1{font-size:28px}
+  .hero-icon{display:none}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card{padding:14px}
+  .panel{padding:15px}
+}
+@media(max-width:430px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ENGLISH <span>7</span> | SMART LEARNING</div>
+  <nav>
+    <a href="#home">Trang chủ</a>
+    <a href="#program">Chương trình</a>
+    <a href="#review">Ôn tập</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div>
+    <h1>Learn English.<br>Grow Every Day!</h1>
+    <p>
+      Hệ thống học tập Tiếng Anh 7 – Global Success.
+      Học từ vựng, củng cố ngữ pháp, luyện kỹ năng
+      và kiểm tra kiến thức theo từng chủ đề.
+    </p>
+    <button class="primary" onclick="document.getElementById('program').scrollIntoView({behavior:'smooth'})">
+      Khám phá bài học →
+    </button>
+  </div>
+  <div class="hero-icon">📚🎓</div>
+</section>
+
+<main class="container" id="program">
+
+  <div class="section-title">
+    <h2>📖 Chương trình học</h2>
+    <span class="tag">GLOBAL SUCCESS 7</span>
+  </div>
+
+  <input id="search" class="search"
+    placeholder="🔍 Tìm Unit hoặc chủ đề..."
+    oninput="renderProgram()">
+
+  <div class="filters">
+    <button class="filter active" onclick="setTerm(0,this)">Tất cả</button>
+    <button class="filter" onclick="setTerm(1,this)">Học kỳ I</button>
+    <button class="filter" onclick="setTerm(2,this)">Học kỳ II</button>
+  </div>
+
+  <div class="grid" id="programGrid"></div>
+
+  <section class="panel" id="studyPanel">
+    <div class="panel-head">
+      <div>
+        <span class="tag" id="unitTag">UNIT</span>
+        <h2 id="unitTitle">Unit</h2>
+        <p id="unitTopic"></p>
+      </div>
+      <button class="back" onclick="closePanel()">← Quay lại</button>
+    </div>
+
+    <div class="lesson-tabs" id="lessonTabs">
+      <button class="lesson-tab active" onclick="showSection('vocabulary',this)">📚 Vocabulary</button>
+      <button class="lesson-tab" onclick="showSection('grammar',this)">📘 Grammar</button>
+      <button class="lesson-tab" onclick="showSection('pronunciation',this)">🔊 Pronunciation</button>
+      <button class="lesson-tab" onclick="showSection('communication',this)">💬 Communication</button>
+      <button class="lesson-tab" onclick="showSection('skills',this)">🌍 Skills</button>
+      <button class="lesson-tab" onclick="showSection('listening',this)">🎧 Listening</button>
+      <button class="lesson-tab" onclick="showSection('practice',this)">✍️ Practice</button>
+      <button class="lesson-tab" onclick="showSection('test',this)">🏆 Unit Test</button>
+    </div>
+
+    <div class="content-box" id="sectionContent"></div>
+  </section>
+
+  <div class="section-title" id="review">
+    <h2>🎯 Hệ thống Review</h2>
+  </div>
+  <div class="grid" id="reviewGrid"></div>
+
+  <div class="notice">
+    <strong>Thông tin:</strong> Website đang trong giai đoạn xây dựng.
+    Nội dung học tập chính thức sẽ được cập nhật theo các tài liệu
+    từ vựng, ngữ pháp, MLH, SBT, SHS và file nghe đã cung cấp.
+  </div>
+</main>
+
+<footer>
+  ENGLISH 7 – SMART LEARNING<br>
+  Learn today, succeed tomorrow!
+</footer>
+
+<script>
+const units=[
+  {n:1,t:1,topic:"Hobbies",icon:"🎨"},
+  {n:2,t:1,topic:"Healthy Living",icon:"❤️"},
+  {n:3,t:1,topic:"Community Service",icon:"🤝"},
+  {n:4,t:1,topic:"Music and Arts",icon:"🎵"},
+  {n:5,t:1,topic:"Food and Drink",icon:"🍲"},
+  {n:6,t:1,topic:"A Visit to School",icon:"🏫"},
+  {n:7,t:2,topic:"Traffic",icon:"🚦"},
+  {n:8,t:2,topic:"Films",icon:"🎬"},
+  {n:9,t:2,topic:"Festivals Around the World",icon:"🎉"},
+  {n:10,t:2,topic:"Energy Sources",icon:"⚡"},
+  {n:11,t:2,topic:"Travelling in the Future",icon:"🚀"},
+  {n:12,t:2,topic:"English-Speaking Countries",icon:"🌎"}
+];
+
+const reviews=[
+  {n:1,from:1,to:3,t:1},
+  {n:2,from:4,to:6,t:1},
+  {n:3,from:7,to:9,t:2},
+  {n:4,from:10,to:12,t:2}
+];
+
+let currentTerm=0;
+let currentUnit=1;
+let currentSection="vocabulary";
+let flashIndex=0;
+let flipped=false;
+let selectedAnswer=null;
+let unitCards=[];
+let knownWords=new Set();
+
+const demoCards={
+  7:[
+    {
+      word:"traffic jam",
+      pronunciation:"/ˈtræf.ɪk dʒæm/",
+      type:"noun",
+      meaning:"Tắc đường",
+      example:"There is a traffic jam in the city.",
+      translation:"Có một vụ tắc đường trong thành phố."
+    }
+  ]
+};
+
+function renderProgram(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const filtered=units.filter(u=>
+    (!currentTerm||u.t===currentTerm) &&
+    (`unit ${u.n} ${u.topic}`).toLowerCase().includes(q)
+  );
+
+  let html="";
+  filtered.forEach(u=>{
+    html+=`
+      <div class="card">
+        <div class="card-icon">${u.icon}</div>
+        <span class="tag">${u.t===1?"HỌC KỲ I":"HỌC KỲ II"}</span>
+        <h3>Unit ${u.n}: ${u.topic}</h3>
+        <p>Vocabulary · Grammar · Skills · Practice</p>
+        <button onclick="openUnit(${u.n})">Vào bài học →</button>
+      </div>`;
+
+    const review=reviews.find(r=>r.to===u.n);
+    if(review){
+      html+=`
+        <div class="card review-card">
+          <div class="card-icon">⭐</div>
+          <span class="tag">REVIEW ${review.n}</span>
+          <h3>Review ${review.n}</h3>
+          <p>Ôn tập Units ${review.from}–${review.to}.</p>
+          <button onclick="openReview(${review.n})">Ôn tập ngay →</button>
+        </div>`;
+    }
+  });
+  document.getElementById("programGrid").innerHTML=
+    html||"<p>Không tìm thấy bài học.</p>";
+}
+
+function renderReviews(){
+  document.getElementById("reviewGrid").innerHTML=reviews.map(r=>`
+    <div class="card review-card">
+      <div class="card-icon">🏆</div>
+      <h3>Review ${r.n}</h3>
+      <p>Ôn tập kiến thức Units ${r.from}–${r.to}.</p>
+      <button onclick="openReview(${r.n})">Bắt đầu →</button>
+    </div>
+  `).join("");
+}
+
+function setTerm(term,button){
+  currentTerm=term;
+  document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  renderProgram();
+}
+
+function openUnit(n){
+  currentUnit=n;
+  document.getElementById("unitTag").textContent="UNIT "+n;
+  document.getElementById("unitTitle").textContent="Unit "+n;
+  document.getElementById("unitTopic").textContent=
+    units.find(u=>u.n===n).topic;
+  document.getElementById("studyPanel").classList.add("show");
+  document.getElementById("studyPanel").scrollIntoView({behavior:"smooth"});
+  showSection("vocabulary",document.querySelector(".lesson-tab"));
+}
+
+function closePanel(){
+  document.getElementById("studyPanel").classList.remove("show");
+  document.getElementById("program").scrollIntoView({behavior:"smooth"});
+}
+
+function showSection(section,button){
+  currentSection=section;
+  document.querySelectorAll(".lesson-tab").forEach(b=>b.classList.remove("active"));
+  if(button)button.classList.add("active");
+
+  const content=document.getElementById("sectionContent");
+  if(section==="vocabulary")renderVocabulary(content);
+  else if(section==="grammar")renderPlaceholder(content,"Grammar","Kiến thức ngữ pháp, công thức, cách dùng và ví dụ.");
+  else if(section==="pronunciation")renderPlaceholder(content,"Pronunciation","Luyện âm, trọng âm và nghe mẫu phát âm.");
+  else if(section==="communication")renderPlaceholder(content,"Communication","Mẫu câu giao tiếp và tình huống thực hành.");
+  else if(section==="skills")renderPlaceholder(content,"Skills","Listening · Speaking · Reading · Writing.");
+  else if(section==="listening")renderPlaceholder(content,"Listening","Bài nghe, câu hỏi, Audio Script và đáp án.");
+  else if(section==="practice")renderPractice(content);
+  else if(section==="test")renderPlaceholder(content,"Unit Test","Bài kiểm tra tổng hợp và tự động tính điểm.");
+}
+
+function renderPlaceholder(el,title,description){
+  el.innerHTML=`
+    <h3>${title}</h3>
+    <p>${description}</p>
+    <div class="notice">
+      Nội dung chính thức sẽ được bổ sung từ tài liệu nguồn
+      và kiểm tra đáp án trước khi đưa vào sử dụng.
+    </div>`;
+}
+
+function renderVocabulary(el){
+  unitCards=demoCards[currentUnit]||[];
+  flashIndex=0;
+  flipped=false;
+
+  if(!unitCards.length){
+    el.innerHTML=`
+      <h3>📚 Vocabulary – Unit ${currentUnit}</h3>
+      <p>Flashcards học từ vựng theo từng Unit.</p>
+      <div class="notice">
+        Bộ từ vựng chính thức của Unit ${currentUnit} sẽ được nhập
+        từ file PDF từ vựng của bạn. Mỗi thẻ sẽ có từ tiếng Anh,
+        phiên âm, từ loại, nghĩa tiếng Việt và ví dụ.
+      </div>`;
+    return;
+  }
+
+  el.innerHTML=`
+    <h3>📚 Vocabulary – Unit ${currentUnit}</h3>
+    <p>Chạm vào thẻ để xem nghĩa và ví dụ.</p>
+    <div class="counter" id="flashCounter"></div>
+    <div class="progress"><div id="flashProgress"></div></div>
+    <div class="flashcard" onclick="flipCard()">
+      <div class="flash-inner" id="flashInner">
+        <div class="flash-face flash-front" id="flashFront"></div>
+        <div class="flash-face flash-back" id="flashBack"></div>
+      </div>
+    </div>
+    <div class="flash-controls">
+      <button class="action" onclick="previousCard(event)">← Trước</button>
+      <button class="action green" onclick="markKnown(event)">✓ Đã nhớ</button>
+      <button class="action orange" onclick="markUnknown(event)">× Chưa nhớ</button>
+      <button class="action" onclick="nextCard(event)">Tiếp →</button>
+    </div>
+    <div class="counter" id="knownCounter"></div>
+    <div class="notice">Đây là thẻ dữ liệu minh họa để kiểm tra chức năng.
+    Thay bằng danh sách từ vựng chính thức trước khi đưa cho học sinh.</div>`;
+  updateCard();
+}
+
+function updateCard(){
+  const c=unitCards[flashIndex];
+  if(!c)return;
+  flipped=false;
+  document.getElementById("flashInner").classList.remove("flipped");
+  document.getElementById("flashFront").innerHTML=`
+    <div class="flash-word">${c.word}</div>
+    <div class="flash-pron">${c.pronunciation}</div>
+    <div>${c.type}</div>
+    <div class="flash-hint">Chạm để lật thẻ</div>`;
+  document.getElementById("flashBack").innerHTML=`
+    <div class="flash-word">${c.meaning}</div>
+    <div>${c.example}</div>
+    <div class="flash-hint">${c.translation}</div>`;
+  document.getElementById("flashCounter").textContent=
+    `Thẻ ${flashIndex+1}/${unitCards.length}`;
+  document.getElementById("flashProgress").style.width=
+    ((flashIndex+1)/unitCards.length*100)+"%";
+  document.getElementById("knownCounter").textContent=
+    `Đã nhớ: ${knownWords.size} từ`;
+}
+
+function flipCard(){
+  flipped=!flipped;
+  document.getElementById("flashInner").classList.toggle("flipped",flipped);
+}
+function nextCard(e){
+  e.stopPropagation();
+  flashIndex=(flashIndex+1)%unitCards.length;
+  updateCard();
+}
+function previousCard(e){
+  e.stopPropagation();
+  flashIndex=(flashIndex-1+unitCards.length)%unitCards.length;
+  updateCard();
+}
+function markKnown(e){
+  e.stopPropagation();
+  knownWords.add(currentUnit+"-"+flashIndex);
+  nextCard(e);
+}
+function markUnknown(e){
+  e.stopPropagation();
+  knownWords.delete(currentUnit+"-"+flashIndex);
+  nextCard(e);
+}
+
+function renderPractice(el){
+  el.innerHTML=`
+    <h3>✍️ Practice – Unit ${currentUnit}</h3>
+    <p>Bài tập tương tác và tự kiểm tra kiến thức.</p>
+    <div class="notice">
+      Ngân hàng bài tập chính thức sẽ được nhập từ MLH, SBT và SHS.
+      Mỗi câu có đáp án, giải thích và nguồn tài liệu.
+    </div>`;
+}
+
+function openReview(n){
+  const r=reviews.find(x=>x.n===n);
+  currentUnit=r.from;
+  document.getElementById("unitTag").textContent="REVIEW "+n;
+  document.getElementById("unitTitle").textContent="Review "+n;
+  document.getElementById("unitTopic").textContent=
+    `Ôn tập Units ${r.from}–${r.to}`;
+  document.getElementById("studyPanel").classList.add("show");
+  document.getElementById("studyPanel").scrollIntoView({behavior:"smooth"});
+  const content=document.getElementById("sectionContent");
+  document.getElementById("lessonTabs").classList.add("hidden");
+  content.innerHTML=`
+    <h3>Review ${n}</h3>
+    <p>Ôn tập tổng hợp Units ${r.from}–${r.to}.</p>
+    <div class="notice">Bài tập và đáp án sẽ được cập nhật từ tài liệu ôn tập.</div>`;
+  document.getElementById("unitTag").textContent="REVIEW "+n;
+  document.querySelector(".back").onclick=()=>{
+    document.getElementById("studyPanel").classList.remove("show");
+    document.getElementById("lessonTabs").classList.remove("hidden");
+    document.querySelector(".back").onclick=closePanel;
+  };
+}
+
+renderProgram();
+renderReviews();
+</script>
+</body>
+</html>
